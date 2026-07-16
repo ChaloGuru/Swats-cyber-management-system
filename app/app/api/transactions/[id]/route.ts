@@ -96,3 +96,55 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
 
   return NextResponse.json(updated);
 }
+
+// Permanently removes a transaction from operational views. Only allowed on
+// already-voided transactions (voiding is the reversible/auditable first
+// step) and only by the recording admin or a superadmin -- same permission
+// boundary as void itself. A full snapshot (header + every line item) is
+// written to audit_logs as the "before" state, so the data is never truly
+// lost even though the row disappears from History.
+export async function DELETE(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+  let user;
+  try {
+    user = await requireUser();
+  } catch (res) {
+    return res as Response;
+  }
+
+  const { id } = await params;
+  const [before] = await db.select().from(transactions).where(eq(transactions.id, id));
+  if (!before) return NextResponse.json({ error: "Not found" }, { status: 404 });
+
+  if (before.status !== "voided") {
+    return NextResponse.json(
+      { error: "Only voided transactions can be deleted. Void it first." },
+      { status: 400 }
+    );
+  }
+
+  if (user.role !== "superadmin" && before.adminId !== user.id) {
+    return NextResponse.json(
+      { error: "Only the admin who recorded this transaction, or a Super Admin, can delete it." },
+      { status: 403 }
+    );
+  }
+
+  const items = await db
+    .select()
+    .from(transactionItems)
+    .where(eq(transactionItems.transactionId, id));
+
+  await logAudit({
+    adminId: user.id,
+    action: "delete",
+    entity: "transaction",
+    entityId: id,
+    before: { ...before, items },
+    after: null,
+  });
+
+  await db.delete(transactionItems).where(eq(transactionItems.transactionId, id));
+  await db.delete(transactions).where(eq(transactions.id, id));
+
+  return NextResponse.json({ ok: true });
+}

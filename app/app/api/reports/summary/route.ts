@@ -3,6 +3,7 @@ import { db } from "@/db";
 import { transactions, transactionItems, services, expenses, users } from "@/db/schema";
 import { and, eq, gte, lte, sql } from "drizzle-orm";
 import { requireUser } from "@/lib/session";
+import { startOfBusinessDay, endOfBusinessDay, todayBusinessDateStringServer } from "@/lib/date-range";
 
 export async function GET(req: Request) {
   let user;
@@ -13,10 +14,9 @@ export async function GET(req: Request) {
   }
 
   const url = new URL(req.url);
-  const from = url.searchParams.get("from")
-    ? new Date(url.searchParams.get("from")!)
-    : new Date(new Date().setHours(0, 0, 0, 0));
-  const to = url.searchParams.get("to") ? new Date(url.searchParams.get("to")!) : new Date();
+  const today = todayBusinessDateStringServer();
+  const from = startOfBusinessDay(url.searchParams.get("from") ?? today);
+  const to = endOfBusinessDay(url.searchParams.get("to") ?? today);
   const adminId = url.searchParams.get("adminId");
 
   const txConditions = [

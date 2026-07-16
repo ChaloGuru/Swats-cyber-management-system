@@ -42,7 +42,9 @@ export default function NewTransactionPage() {
   const [clientResults, setClientResults] = useState<ClientOption[]>([]);
   const [showClientResults, setShowClientResults] = useState(false);
   const [providers, setProviders] = useState<ServiceProviderOption[]>([]);
-  const [serviceProviderId, setServiceProviderId] = useState("");
+  const [providerQuery, setProviderQuery] = useState("");
+  const [selectedProviderId, setSelectedProviderId] = useState<string | null>(null);
+  const [showProviderResults, setShowProviderResults] = useState(false);
   const [mpesaCode, setMpesaCode] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -95,6 +97,23 @@ export default function NewTransactionPage() {
     if (field === "name") setClientName(value);
     else setClientPhone(value);
   }
+
+  function pickProvider(p: ServiceProviderOption) {
+    setSelectedProviderId(p.id);
+    setProviderQuery(p.name);
+    setShowProviderResults(false);
+  }
+
+  function editProviderQuery(value: string) {
+    setSelectedProviderId(null);
+    setProviderQuery(value);
+    setShowProviderResults(true);
+  }
+
+  const filteredProviders = useMemo(() => {
+    if (!providerQuery.trim()) return providers;
+    return providers.filter((p) => p.name.toLowerCase().includes(providerQuery.toLowerCase()));
+  }, [providers, providerQuery]);
 
   const groupedServices = useMemo(() => {
     const filtered = services.filter((s) =>
@@ -183,7 +202,8 @@ export default function NewTransactionPage() {
         clientId: selectedClientId ?? undefined,
         clientName: selectedClientId ? undefined : clientName || undefined,
         clientPhone: selectedClientId ? undefined : clientPhone || undefined,
-        serviceProviderId: serviceProviderId || undefined,
+        serviceProviderId: selectedProviderId ?? undefined,
+        serviceProviderName: selectedProviderId ? undefined : providerQuery.trim() || undefined,
       }),
     });
     setSubmitting(false);
@@ -373,22 +393,44 @@ export default function NewTransactionPage() {
             )}
           </div>
 
-          <div>
+          <div className="relative">
             <label className="block text-xs font-label-bold text-on-surface-variant uppercase mb-1">
               Service Provider
             </label>
-            <select
-              value={serviceProviderId}
-              onChange={(e) => setServiceProviderId(e.target.value)}
+            <input
+              value={providerQuery}
+              onChange={(e) => editProviderQuery(e.target.value)}
+              onFocus={() => setShowProviderResults(true)}
+              onBlur={() => setTimeout(() => setShowProviderResults(false), 150)}
+              placeholder="Pick existing or type a new name (optional)"
               className="w-full px-3 py-2 border border-outline-variant rounded-lg text-sm outline-none bg-white"
-            >
-              <option value="">None (optional)</option>
-              {providers.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
-            </select>
+            />
+            {selectedProviderId && (
+              <p className="text-xs text-secondary flex items-center gap-1 mt-1">
+                <span className="material-symbols-outlined text-[14px]">check_circle</span>
+                Existing provider selected
+              </p>
+            )}
+            {!selectedProviderId && providerQuery.trim() && (
+              <p className="text-xs text-on-surface-variant mt-1">
+                Will be added as a new service provider
+              </p>
+            )}
+            {showProviderResults && filteredProviders.length > 0 && (
+              <div className="absolute z-10 top-full mt-1 w-full bg-white border border-outline-variant rounded-lg shadow-lg overflow-hidden max-h-48 overflow-y-auto">
+                {filteredProviders.map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => pickProvider(p)}
+                    className="w-full text-left px-3 py-2 hover:bg-surface-container-low text-sm"
+                  >
+                    {p.name} {p.phone ? `· ${p.phone}` : ""}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           <div>

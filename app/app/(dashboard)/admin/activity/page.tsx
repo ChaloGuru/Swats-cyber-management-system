@@ -28,6 +28,7 @@ const ACTION_ICONS: Record<string, string> = {
   enable: "check_circle",
   cancel: "cancel",
   void: "block",
+  delete: "delete_forever",
   "stock-in": "arrow_downward",
   "stock-out": "arrow_upward",
   "reset-password": "key",
@@ -118,7 +119,7 @@ export default function ActivityLogPage() {
               <p className="px-6 py-8 text-center text-on-surface-variant">No activity recorded yet.</p>
             )}
             {logs.map((log) => {
-              const isVoid = log.action === "void";
+              const isVoid = log.action === "void" || log.action === "delete";
               return (
                 <div
                   key={log.id}

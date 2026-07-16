@@ -3,6 +3,7 @@
 import { use, useEffect, useState } from "react";
 import { Topbar } from "@/components/topbar";
 import { formatKES, formatDateTime } from "@/lib/format";
+import { downloadReceiptPdf } from "@/lib/export";
 
 type ReceiptItem = {
   id: string;
@@ -61,6 +62,34 @@ export default function ReceiptPage({ params }: { params: Promise<{ id: string }
         {receipt && (
           <>
             <div className="flex justify-end gap-2 no-print">
+              <button
+                onClick={() =>
+                  downloadReceiptPdf({
+                    filename: `receipt-${receipt.id.slice(0, 8)}.pdf`,
+                    logoUrl,
+                    receiptNumber: receipt.id.slice(0, 8).toUpperCase(),
+                    dateTimeLabel: formatDateTime(receipt.date),
+                    adminName: receipt.adminName,
+                    serviceProviderName: receipt.serviceProviderName,
+                    clientLabel: receipt.clientName
+                      ? `${receipt.clientName}${receipt.clientPhone ? " · " + receipt.clientPhone : ""}`
+                      : receipt.clientPhone,
+                    items: receipt.items.map((i) => ({
+                      serviceName: i.serviceName,
+                      quantity: i.quantity,
+                      amountLabel: formatKES(i.lineTotal),
+                    })),
+                    totalLabel: formatKES(receipt.total),
+                    paymentMethod: receipt.paymentMethod,
+                    mpesaCode: receipt.mpesaCode,
+                    status: receipt.status,
+                  })
+                }
+                className="px-4 py-2 border border-outline-variant rounded-lg font-label-bold text-sm flex items-center gap-2"
+              >
+                <span className="material-symbols-outlined text-[18px]">download</span>
+                Download PDF
+              </button>
               <button
                 onClick={() => window.print()}
                 className="px-4 py-2 bg-secondary text-on-secondary rounded-lg font-label-bold text-sm flex items-center gap-2"

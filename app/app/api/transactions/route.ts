@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/db";
 import { transactions, transactionItems, services, clients, serviceProviders, users } from "@/db/schema";
-import { eq, inArray, desc, and, gte, lte, ne } from "drizzle-orm";
+import { eq, inArray, desc, and, gte, lte, ne, ilike } from "drizzle-orm";
 import { requireUser } from "@/lib/session";
 import { logAudit } from "@/lib/audit";
 
@@ -23,6 +23,7 @@ const createSchema = z.object({
   clientName: z.string().optional(),
   clientPhone: z.string().optional(),
   serviceProviderId: z.string().uuid().optional(),
+  serviceProviderName: z.string().optional(),
   status: z.enum(["completed", "pending_mpesa"]).default("completed"),
 });
 
@@ -160,6 +161,30 @@ export async function POST(req: Request) {
     clientId = client.id;
   }
 
+  // Service provider: pick from the dropdown (serviceProviderId) or type a
+  // new/existing name (serviceProviderName). A typed name is matched
+  // case-insensitively against existing providers first so re-typing an
+  // existing name doesn't create a duplicate row; otherwise it's created on
+  // the fly so it shows up in the dropdown for next time.
+  let serviceProviderId = data.serviceProviderId;
+  if (!serviceProviderId && data.serviceProviderName?.trim()) {
+    const trimmedName = data.serviceProviderName.trim();
+    const [existing] = await db
+      .select()
+      .from(serviceProviders)
+      .where(ilike(serviceProviders.name, trimmedName))
+      .limit(1);
+    if (existing) {
+      serviceProviderId = existing.id;
+    } else {
+      const [created] = await db
+        .insert(serviceProviders)
+        .values({ name: trimmedName })
+        .returning();
+      serviceProviderId = created.id;
+    }
+  }
+
   const [tx] = await db
     .insert(transactions)
     .values({
@@ -167,7 +192,7 @@ export async function POST(req: Request) {
       clientId,
       paymentMethod: data.paymentMethod,
       mpesaCode: data.mpesaCode,
-      serviceProviderId: data.serviceProviderId,
+      serviceProviderId,
       subtotal: String(total),
       total: String(total),
       status: data.status,

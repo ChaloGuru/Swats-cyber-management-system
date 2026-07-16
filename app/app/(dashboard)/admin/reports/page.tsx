@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Topbar } from "@/components/topbar";
 import { formatKES } from "@/lib/format";
 import { downloadCsv, downloadPdf } from "@/lib/export";
+import { todayBusinessDateString } from "@/lib/date-range";
 
 type Summary = {
   income: number;
@@ -16,12 +17,15 @@ type Summary = {
 };
 
 function isoDate(d: Date) {
-  return d.toISOString().slice(0, 10);
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
 }
 
 export default function SystemReportsPage() {
   const [from, setFrom] = useState(isoDate(new Date(new Date().setDate(1))));
-  const [to, setTo] = useState(isoDate(new Date()));
+  const [to, setTo] = useState(todayBusinessDateString());
   const [summary, setSummary] = useState<Summary | null>(null);
   const [loading, setLoading] = useState(true);
   const [logoUrl, setLogoUrl] = useState<string | null>(null);

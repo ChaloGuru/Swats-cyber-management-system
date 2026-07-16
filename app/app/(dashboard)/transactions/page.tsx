@@ -88,6 +88,28 @@ export default function TransactionHistoryPage() {
     return session.user.role === "superadmin" || session.user.id === t.adminId;
   }
 
+  function canDelete(t: Transaction) {
+    if (!session?.user) return false;
+    if (t.status !== "voided") return false;
+    return session.user.role === "superadmin" || session.user.id === t.adminId;
+  }
+
+  async function deleteVoided(t: Transaction) {
+    const confirmed = window.confirm(
+      "This will permanently remove this transaction from view. Continue?"
+    );
+    if (!confirmed) return;
+    const res = await fetch(`/api/transactions/${t.id}`, { method: "DELETE" });
+    if (res.ok) {
+      notify(`Transaction deleted — ${formatKES(t.total)}`, "info");
+      setExpanded(null);
+      load();
+    } else {
+      const data = await res.json();
+      notify(data.error ?? "Failed to delete transaction.", "error");
+    }
+  }
+
   function serviceSummary(t: Transaction) {
     if (t.items.length === 0) return "—";
     if (t.items.length === 1) return t.items[0].serviceName;
@@ -245,19 +267,20 @@ export default function TransactionHistoryPage() {
                     Status
                   </th>
                   <th className="px-6 py-3 w-8 no-print" />
+                  <th className="px-6 py-3 w-8 no-print" />
                 </tr>
               </thead>
               <tbody className="divide-y divide-outline-variant">
                 {loading && (
                   <tr>
-                    <td colSpan={6} className="px-6 py-8 text-center text-on-surface-variant">
+                    <td colSpan={7} className="px-6 py-8 text-center text-on-surface-variant">
                       Loading…
                     </td>
                   </tr>
                 )}
                 {!loading && transactions.length === 0 && (
                   <tr>
-                    <td colSpan={6} className="px-6 py-8 text-center text-on-surface-variant">
+                    <td colSpan={7} className="px-6 py-8 text-center text-on-surface-variant">
                       No transactions found.
                     </td>
                   </tr>
@@ -297,6 +320,16 @@ export default function TransactionHistoryPage() {
                           <StatusBadge status={t.status} />
                         </td>
                         <td className="px-6 py-4 text-on-surface-variant no-print">
+                          <a
+                            href={`/transactions/${t.id}/receipt`}
+                            onClick={(e) => e.stopPropagation()}
+                            title="Print / download receipt"
+                            className="hover:text-secondary"
+                          >
+                            <span className="material-symbols-outlined text-[18px]">receipt_long</span>
+                          </a>
+                        </td>
+                        <td className="px-6 py-4 text-on-surface-variant no-print">
                           <span className="material-symbols-outlined text-[18px]">
                             {expanded === t.id ? "expand_less" : "expand_more"}
                           </span>
@@ -304,7 +337,7 @@ export default function TransactionHistoryPage() {
                       </tr>
                       {expanded === t.id && (
                         <tr>
-                          <td colSpan={6} className="px-6 py-4 bg-surface-container-low">
+                          <td colSpan={7} className="px-6 py-4 bg-surface-container-low">
                             <table className="w-full text-body-sm">
                               <tbody>
                                 {t.items.map((i) => (
@@ -354,6 +387,18 @@ export default function TransactionHistoryPage() {
                                 >
                                   <span className="material-symbols-outlined text-[16px]">block</span>
                                   Void Transaction
+                                </button>
+                              )}
+                              {canDelete(t) && (
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    deleteVoided(t);
+                                  }}
+                                  className="inline-flex items-center gap-1 text-error text-xs font-label-bold hover:underline"
+                                >
+                                  <span className="material-symbols-outlined text-[16px]">delete_forever</span>
+                                  Delete Permanently
                                 </button>
                               )}
                             </div>

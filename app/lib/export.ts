@@ -59,3 +59,109 @@ export function downloadPdf(params: {
   });
   doc.save(filename);
 }
+
+export function downloadReceiptPdf(params: {
+  filename: string;
+  logoUrl?: string | null;
+  receiptNumber: string;
+  dateTimeLabel: string;
+  adminName: string;
+  serviceProviderName?: string | null;
+  clientLabel?: string | null;
+  items: { serviceName: string; quantity: string; amountLabel: string }[];
+  totalLabel: string;
+  paymentMethod: string;
+  mpesaCode?: string | null;
+  status: string;
+}) {
+  const {
+    filename,
+    logoUrl,
+    receiptNumber,
+    dateTimeLabel,
+    adminName,
+    serviceProviderName,
+    clientLabel,
+    items,
+    totalLabel,
+    paymentMethod,
+    mpesaCode,
+    status,
+  } = params;
+
+  const doc = new jsPDF({ unit: "mm", format: [80, 150 + items.length * 6] });
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const centerX = pageWidth / 2;
+  let y = 10;
+
+  if (logoUrl) {
+    try {
+      const format = logoUrl.startsWith("data:image/png") ? "PNG" : "JPEG";
+      doc.addImage(logoUrl, format, centerX - 8, y, 16, 16);
+      y += 19;
+    } catch {
+      // Skip logo on malformed/unsupported image data.
+    }
+  }
+
+  doc.setFontSize(12);
+  doc.text("Swats Cyber Services", centerX, y, { align: "center" });
+  y += 5;
+  doc.setFontSize(8);
+  doc.text("Mtwapa, Kenya", centerX, y, { align: "center" });
+  y += 4;
+  doc.text(dateTimeLabel, centerX, y, { align: "center" });
+  y += 6;
+
+  doc.setDrawColor(200);
+  doc.line(5, y, pageWidth - 5, y);
+  y += 5;
+
+  doc.setFontSize(8);
+  const infoLines = [
+    `Receipt #: ${receiptNumber}`,
+    `Served by: ${adminName}`,
+    ...(serviceProviderName ? [`Service provider: ${serviceProviderName}`] : []),
+    ...(clientLabel ? [`Client: ${clientLabel}`] : []),
+  ];
+  for (const line of infoLines) {
+    doc.text(line, 5, y);
+    y += 4;
+  }
+  y += 2;
+
+  doc.line(5, y, pageWidth - 5, y);
+  y += 5;
+
+  doc.setFontSize(8);
+  for (const item of items) {
+    doc.text(item.serviceName, 5, y);
+    y += 4;
+    doc.text(`${item.quantity} x`, 5, y);
+    doc.text(item.amountLabel, pageWidth - 5, y, { align: "right" });
+    y += 5;
+  }
+
+  doc.line(5, y, pageWidth - 5, y);
+  y += 6;
+
+  doc.setFontSize(10);
+  doc.text("Total", 5, y);
+  doc.text(totalLabel, pageWidth - 5, y, { align: "right" });
+  y += 6;
+
+  doc.setFontSize(8);
+  doc.text(`Payment method: ${paymentMethod.toUpperCase()}`, 5, y);
+  y += 4;
+  if (mpesaCode) {
+    doc.text(`M-Pesa code: ${mpesaCode}`, 5, y);
+    y += 4;
+  }
+  doc.text(`Status: ${status.toUpperCase()}`, 5, y);
+  y += 8;
+
+  doc.setFontSize(8);
+  doc.text("Thank you for choosing Swats Cyber Services!", centerX, y, { align: "center" });
+
+  doc.save(filename);
+}
