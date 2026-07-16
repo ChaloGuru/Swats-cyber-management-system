@@ -1,11 +1,15 @@
-import "dotenv/config";
+import { config } from "dotenv";
 import { neon } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-http";
 import bcrypt from "bcryptjs";
 import * as schema from "./schema";
-import { randomBytes } from "crypto";
 
-const sql = neon(process.env.DATABASE_URL!);
+config({ path: ".env.local" });
+config();
+
+const connectionUrl = process.env.DIRECT_URL ?? process.env.DATABASE_URL;
+if (!connectionUrl) throw new Error("DIRECT_URL (or DATABASE_URL) is not set");
+const sql = neon(connectionUrl);
 const db = drizzle(sql, { schema });
 
 const SERVICES: {
@@ -70,9 +74,15 @@ const SERVICES: {
 async function main() {
   const name = process.env.SEED_SUPERADMIN_NAME ?? "Super Admin";
   const email = process.env.SEED_SUPERADMIN_EMAIL;
+  const phone = process.env.SEED_SUPERADMIN_PHONE || undefined;
+  const tempPassword = process.env.SEED_SUPERADMIN_PASSWORD;
   if (!email) throw new Error("SEED_SUPERADMIN_EMAIL is not set");
+  if (!tempPassword) {
+    throw new Error(
+      "SEED_SUPERADMIN_PASSWORD is not set -- provide an explicit temporary password, it is not generated for you"
+    );
+  }
 
-  const tempPassword = randomBytes(6).toString("base64url");
   const passwordHash = await bcrypt.hash(tempPassword, 12);
 
   await db
@@ -80,6 +90,7 @@ async function main() {
     .values({
       name,
       email,
+      phone,
       role: "superadmin",
       status: "active",
       mustResetPassword: true,
