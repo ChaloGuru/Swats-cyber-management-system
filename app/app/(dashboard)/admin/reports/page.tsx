@@ -77,6 +77,7 @@ export default function SystemReportsPage() {
               <div className="px-6 py-4 border-b border-outline-variant">
                 <h3 className="font-headline-md text-on-surface">Per-Admin Breakdown</h3>
               </div>
+              <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead className="bg-surface-container-low border-b border-outline-variant">
                   <tr>
@@ -102,6 +103,7 @@ export default function SystemReportsPage() {
                   ))}
                 </tbody>
               </table>
+              </div>
             </div>
           </>
         )}

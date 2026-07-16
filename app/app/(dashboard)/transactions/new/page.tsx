@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Topbar } from "@/components/topbar";
 import { formatKES } from "@/lib/format";
@@ -14,17 +14,26 @@ type Service = {
   active: boolean;
 };
 
-type CartLine = { service: Service; quantity: number };
+type CartLine = { service: Service; quantity: number; unitPrice: number };
 
 type MpesaPhase = "idle" | "sending" | "pending" | "success" | "failed";
 
 type ClientOption = { id: string; name: string | null; phone: string | null };
 type ServiceProviderOption = { id: string; name: string; phone: string | null };
 
+const PRICING_SUFFIX: Record<Service["pricingType"], string> = {
+  fixed: "",
+  per_page: " / page",
+  per_hour: " / hr",
+  per_unit: " / unit",
+};
+
 export default function NewTransactionPage() {
   const router = useRouter();
   const [services, setServices] = useState<Service[]>([]);
-  const [search, setSearch] = useState("");
+  const [serviceQuery, setServiceQuery] = useState("");
+  const [comboboxOpen, setComboboxOpen] = useState(false);
+  const comboboxRef = useRef<HTMLDivElement>(null);
   const [cart, setCart] = useState<CartLine[]>([]);
   const [paymentMethod, setPaymentMethod] = useState<"cash" | "mpesa">("cash");
   const [clientName, setClientName] = useState("");
@@ -39,7 +48,6 @@ export default function NewTransactionPage() {
   const [mpesaPhase, setMpesaPhase] = useState<MpesaPhase>("idle");
   const [mpesaError, setMpesaError] = useState<string | null>(null);
   const [pendingTxId, setPendingTxId] = useState<string | null>(null);
-  const [checkoutRequestId, setCheckoutRequestId] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -50,6 +58,16 @@ export default function NewTransactionPage() {
     fetch("/api/service-providers")
       .then((r) => r.json())
       .then((all: ServiceProviderOption[]) => setProviders(all));
+  }, []);
+
+  useEffect(() => {
+    function handleClickOutside(e: MouseEvent) {
+      if (comboboxRef.current && !comboboxRef.current.contains(e.target as Node)) {
+        setComboboxOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
   useEffect(() => {
@@ -82,9 +100,9 @@ export default function NewTransactionPage() {
     else setClientPhone(value);
   }
 
-  const grouped = useMemo(() => {
+  const groupedServices = useMemo(() => {
     const filtered = services.filter((s) =>
-      s.name.toLowerCase().includes(search.toLowerCase())
+      s.name.toLowerCase().includes(serviceQuery.toLowerCase())
     );
     const map = new Map<string, Service[]>();
     for (const s of filtered) {
@@ -92,9 +110,9 @@ export default function NewTransactionPage() {
       map.get(s.category)!.push(s);
     }
     return map;
-  }, [services, search]);
+  }, [services, serviceQuery]);
 
-  const total = cart.reduce((sum, line) => sum + Number(line.service.price) * line.quantity, 0);
+  const total = cart.reduce((sum, line) => sum + line.unitPrice * line.quantity, 0);
 
   function addToCart(service: Service) {
     setCart((prev) => {
@@ -104,8 +122,10 @@ export default function NewTransactionPage() {
           l.service.id === service.id ? { ...l, quantity: l.quantity + 1 } : l
         );
       }
-      return [...prev, { service, quantity: 1 }];
+      return [...prev, { service, quantity: 1, unitPrice: Number(service.price) }];
     });
+    setServiceQuery("");
+    setComboboxOpen(false);
   }
 
   function setQuantity(serviceId: string, quantity: number) {
@@ -114,6 +134,20 @@ export default function NewTransactionPage() {
         ? prev.filter((l) => l.service.id !== serviceId)
         : prev.map((l) => (l.service.id === serviceId ? { ...l, quantity } : l))
     );
+  }
+
+  function setUnitPrice(serviceId: string, unitPrice: number) {
+    setCart((prev) =>
+      prev.map((l) => (l.service.id === serviceId ? { ...l, unitPrice: Math.max(0, unitPrice) } : l))
+    );
+  }
+
+  function buildItemsPayload() {
+    return cart.map((l) => ({
+      serviceId: l.service.id,
+      quantity: l.quantity,
+      unitPrice: l.unitPrice !== Number(l.service.price) ? l.unitPrice : undefined,
+    }));
   }
 
   async function completeTransaction() {
@@ -127,7 +161,7 @@ export default function NewTransactionPage() {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        items: cart.map((l) => ({ serviceId: l.service.id, quantity: l.quantity })),
+        items: buildItemsPayload(),
         paymentMethod: "cash",
         clientId: selectedClientId ?? undefined,
         clientName: selectedClientId ? undefined : clientName || undefined,
@@ -160,7 +194,7 @@ export default function NewTransactionPage() {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        items: cart.map((l) => ({ serviceId: l.service.id, quantity: l.quantity })),
+        items: buildItemsPayload(),
         paymentMethod: "mpesa",
         status: "pending_mpesa",
         clientId: selectedClientId ?? undefined,
@@ -188,7 +222,6 @@ export default function NewTransactionPage() {
       setMpesaError(stkData.error ?? "STK push failed. Enter the M-Pesa code manually below.");
       return;
     }
-    setCheckoutRequestId(stkData.checkoutRequestId);
     setMpesaPhase("pending");
   }
 
@@ -214,69 +247,136 @@ export default function NewTransactionPage() {
       <div className="h-16" />
       <div className="p-4 md:p-margin-desktop grid grid-cols-1 lg:grid-cols-3 gap-gutter max-w-7xl mx-auto">
         <div className="lg:col-span-2 space-y-4">
-          <input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search services…"
-            className="w-full px-4 py-3 border border-outline-variant rounded-lg outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/10 text-body-sm"
-          />
-          <div className="space-y-6 max-h-[65vh] overflow-y-auto pr-1">
-            {Array.from(grouped.entries()).map(([category, items]) => (
-              <div key={category}>
-                <h3 className="font-label-bold text-on-surface-variant uppercase tracking-wider text-xs mb-2">
-                  {category}
-                </h3>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                  {items.map((s) => (
-                    <button
-                      key={s.id}
-                      onClick={() => addToCart(s)}
-                      className="text-left bg-white border border-outline-variant rounded-lg p-3 hover:border-secondary hover:shadow-sm transition-all"
-                    >
-                      <p className="font-body-sm text-on-surface font-semibold">{s.name}</p>
-                      <p className="text-xs text-on-surface-variant font-mono-stats">
-                        {formatKES(s.price)}
-                      </p>
-                    </button>
-                  ))}
-                </div>
+          <div className="relative" ref={comboboxRef}>
+            <div className="relative">
+              <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[20px]">
+                search
+              </span>
+              <input
+                value={serviceQuery}
+                onChange={(e) => {
+                  setServiceQuery(e.target.value);
+                  setComboboxOpen(true);
+                }}
+                onFocus={() => setComboboxOpen(true)}
+                placeholder="Search and select a service or product…"
+                className="w-full pl-10 pr-4 py-3 border border-outline-variant rounded-lg outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/10 text-sm"
+                role="combobox"
+                aria-expanded={comboboxOpen}
+                aria-controls="service-combobox-list"
+              />
+            </div>
+
+            {comboboxOpen && (
+              <div
+                id="service-combobox-list"
+                className="absolute z-20 top-full mt-1 w-full max-h-80 overflow-y-auto bg-white border border-outline-variant rounded-lg shadow-lg"
+              >
+                {groupedServices.size === 0 && (
+                  <p className="px-4 py-3 text-sm text-on-surface-variant">No services match.</p>
+                )}
+                {Array.from(groupedServices.entries()).map(([category, items]) => (
+                  <div key={category}>
+                    <p className="px-4 pt-2 pb-1 text-xs font-label-bold uppercase tracking-wider text-on-surface-variant bg-surface-container-low sticky top-0">
+                      {category}
+                    </p>
+                    {items.map((s) => (
+                      <button
+                        key={s.id}
+                        type="button"
+                        onClick={() => addToCart(s)}
+                        className="w-full flex items-center justify-between gap-3 px-4 py-2 text-left hover:bg-surface-container-low transition-colors"
+                      >
+                        <span className="text-sm text-on-surface">{s.name}</span>
+                        <span className="text-xs text-on-surface-variant font-mono-stats shrink-0">
+                          {formatKES(s.price)}
+                          {PRICING_SUFFIX[s.pricingType]}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                ))}
               </div>
-            ))}
-            {grouped.size === 0 && (
-              <p className="text-on-surface-variant text-body-sm">No services match your search.</p>
             )}
+          </div>
+
+          <div className="bg-white border border-outline-variant rounded-lg overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead className="bg-surface-container-low border-b border-outline-variant">
+                  <tr>
+                    <th className="px-4 py-2 text-xs font-label-bold uppercase text-on-surface-variant">
+                      Item
+                    </th>
+                    <th className="px-4 py-2 text-xs font-label-bold uppercase text-on-surface-variant text-right">
+                      Qty
+                    </th>
+                    <th className="px-4 py-2 text-xs font-label-bold uppercase text-on-surface-variant text-right">
+                      Unit Price
+                    </th>
+                    <th className="px-4 py-2 text-xs font-label-bold uppercase text-on-surface-variant text-right">
+                      Amount
+                    </th>
+                    <th className="w-8" />
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-outline-variant">
+                  {cart.length === 0 && (
+                    <tr>
+                      <td colSpan={5} className="px-4 py-6 text-center text-sm text-on-surface-variant">
+                        No items added yet — search above to add a service or product.
+                      </td>
+                    </tr>
+                  )}
+                  {cart.map((line) => (
+                    <tr key={line.service.id}>
+                      <td className="px-4 py-2 text-sm text-on-surface">{line.service.name}</td>
+                      <td className="px-4 py-2 text-right">
+                        <input
+                          type="number"
+                          min={0}
+                          value={line.quantity}
+                          onChange={(e) => setQuantity(line.service.id, Number(e.target.value))}
+                          className="w-16 px-2 py-1 border border-outline-variant rounded text-center text-sm"
+                        />
+                      </td>
+                      <td className="px-4 py-2 text-right">
+                        <input
+                          type="number"
+                          min={0}
+                          step="0.01"
+                          value={line.unitPrice}
+                          onChange={(e) => setUnitPrice(line.service.id, Number(e.target.value))}
+                          title="Editable for negotiated pricing on this transaction only"
+                          className="w-24 px-2 py-1 border border-outline-variant rounded text-right text-sm font-mono-stats"
+                        />
+                      </td>
+                      <td className="px-4 py-2 text-right text-sm font-mono-stats">
+                        {formatKES(line.unitPrice * line.quantity)}
+                      </td>
+                      <td className="px-2">
+                        <button
+                          type="button"
+                          onClick={() => setQuantity(line.service.id, 0)}
+                          className="text-outline hover:text-error"
+                        >
+                          <span className="material-symbols-outlined text-[18px]">close</span>
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
 
-        <div className="bg-white border border-outline-variant rounded-xl shadow-sm p-6 space-y-4 h-fit sticky top-20">
-          <h3 className="font-headline-md text-on-surface">Cart</h3>
-
-          <div className="space-y-2 max-h-64 overflow-y-auto">
-            {cart.length === 0 && (
-              <p className="text-on-surface-variant text-body-sm">No items added yet.</p>
-            )}
-            {cart.map((line) => (
-              <div key={line.service.id} className="flex items-center justify-between gap-2">
-                <div className="flex-1 min-w-0">
-                  <p className="text-body-sm text-on-surface truncate">{line.service.name}</p>
-                  <p className="text-xs text-on-surface-variant font-mono-stats">
-                    {formatKES(Number(line.service.price) * line.quantity)}
-                  </p>
-                </div>
-                <input
-                  type="number"
-                  min={0}
-                  value={line.quantity}
-                  onChange={(e) => setQuantity(line.service.id, Number(e.target.value))}
-                  className="w-16 px-2 py-1 border border-outline-variant rounded text-center text-body-sm"
-                />
-              </div>
-            ))}
-          </div>
+        <div className="bg-white border border-outline-variant rounded-xl shadow-sm p-6 space-y-4 h-fit lg:sticky lg:top-20">
+          <h3 className="text-lg font-semibold text-on-surface">Checkout</h3>
 
           <div className="border-t border-outline-variant pt-4 flex justify-between items-center">
-            <span className="font-label-bold text-on-surface-variant uppercase text-xs">Total</span>
-            <span className="font-mono-stats text-headline-md text-primary">{formatKES(total)}</span>
+            <span className="text-xs font-label-bold text-on-surface-variant uppercase">Total</span>
+            <span className="font-mono-stats text-xl text-primary">{formatKES(total)}</span>
           </div>
 
           <div className="space-y-2 relative">
@@ -285,14 +385,14 @@ export default function NewTransactionPage() {
               onChange={(e) => editClientField("name", e.target.value)}
               onFocus={() => clientResults.length > 0 && setShowClientResults(true)}
               placeholder="Client name (optional)"
-              className="w-full px-3 py-2 border border-outline-variant rounded-lg text-body-sm outline-none"
+              className="w-full px-3 py-2 border border-outline-variant rounded-lg text-sm outline-none"
             />
             <input
               value={clientPhone}
               onChange={(e) => editClientField("phone", e.target.value)}
               onFocus={() => clientResults.length > 0 && setShowClientResults(true)}
               placeholder="Client phone (optional)"
-              className="w-full px-3 py-2 border border-outline-variant rounded-lg text-body-sm outline-none"
+              className="w-full px-3 py-2 border border-outline-variant rounded-lg text-sm outline-none"
             />
             {selectedClientId && (
               <p className="text-xs text-secondary flex items-center gap-1">
@@ -307,7 +407,7 @@ export default function NewTransactionPage() {
                     key={c.id}
                     type="button"
                     onClick={() => pickClient(c)}
-                    className="w-full text-left px-3 py-2 hover:bg-surface-container-low text-body-sm"
+                    className="w-full text-left px-3 py-2 hover:bg-surface-container-low text-sm"
                   >
                     {c.name ?? "—"} {c.phone ? `· ${c.phone}` : ""}
                   </button>
@@ -316,41 +416,41 @@ export default function NewTransactionPage() {
             )}
           </div>
 
-          <select
-            value={serviceProviderId}
-            onChange={(e) => setServiceProviderId(e.target.value)}
-            className="w-full px-3 py-2 border border-outline-variant rounded-lg text-body-sm outline-none"
-          >
-            <option value="">Service provider (optional)</option>
-            {providers.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-              </option>
-            ))}
-          </select>
+          <div>
+            <label className="block text-xs font-label-bold text-on-surface-variant uppercase mb-1">
+              Service Provider
+            </label>
+            <select
+              value={serviceProviderId}
+              onChange={(e) => setServiceProviderId(e.target.value)}
+              className="w-full px-3 py-2 border border-outline-variant rounded-lg text-sm outline-none bg-white"
+            >
+              <option value="">None (optional)</option>
+              {providers.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+          </div>
 
-          <div className="flex rounded-lg border border-outline-variant overflow-hidden">
-            <button
-              onClick={() => setPaymentMethod("cash")}
-              className={`flex-1 py-2 font-label-bold text-xs uppercase ${
-                paymentMethod === "cash" ? "bg-primary text-white" : "bg-white text-on-surface-variant"
-              }`}
+          <div>
+            <label className="block text-xs font-label-bold text-on-surface-variant uppercase mb-1">
+              Payment Method
+            </label>
+            <select
+              value={paymentMethod}
+              onChange={(e) => setPaymentMethod(e.target.value as "cash" | "mpesa")}
+              className="w-full px-3 py-2 border border-outline-variant rounded-lg text-sm outline-none bg-white"
             >
-              Cash
-            </button>
-            <button
-              onClick={() => setPaymentMethod("mpesa")}
-              className={`flex-1 py-2 font-label-bold text-xs uppercase ${
-                paymentMethod === "mpesa" ? "bg-primary text-white" : "bg-white text-on-surface-variant"
-              }`}
-            >
-              M-Pesa
-            </button>
+              <option value="cash">Cash</option>
+              <option value="mpesa">M-Pesa</option>
+            </select>
           </div>
 
           {paymentMethod === "cash" && (
             <>
-              {error && <p className="text-error text-body-sm">{error}</p>}
+              {error && <p className="text-error text-sm">{error}</p>}
               <button
                 onClick={completeTransaction}
                 disabled={submitting}
@@ -369,9 +469,9 @@ export default function NewTransactionPage() {
                     value={mpesaPhone}
                     onChange={(e) => setMpesaPhone(e.target.value)}
                     placeholder="07XXXXXXXX"
-                    className="w-full px-3 py-2 border border-outline-variant rounded-lg text-body-sm outline-none"
+                    className="w-full px-3 py-2 border border-outline-variant rounded-lg text-sm outline-none"
                   />
-                  {mpesaError && <p className="text-error text-body-sm">{mpesaError}</p>}
+                  {mpesaError && <p className="text-error text-sm">{mpesaError}</p>}
                   <button
                     onClick={sendStkPush}
                     className="w-full bg-secondary text-on-secondary font-label-bold py-3 rounded-lg flex items-center justify-center gap-2"
@@ -382,13 +482,13 @@ export default function NewTransactionPage() {
                 </>
               )}
               {mpesaPhase === "sending" && (
-                <p className="text-body-sm text-on-surface-variant flex items-center gap-2">
+                <p className="text-sm text-on-surface-variant flex items-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" /> Sending prompt…
                 </p>
               )}
               {mpesaPhase === "pending" && (
                 <div className="space-y-3">
-                  <p className="text-body-sm text-on-surface-variant flex items-center gap-2">
+                  <p className="text-sm text-on-surface-variant flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" /> Waiting for
                     client to enter M-Pesa PIN…
                   </p>
@@ -400,7 +500,7 @@ export default function NewTransactionPage() {
                       value={manualCode}
                       onChange={(e) => setManualCode(e.target.value)}
                       placeholder="e.g. QCH7XXXXX"
-                      className="flex-1 px-3 py-2 border border-outline-variant rounded-lg text-body-sm outline-none"
+                      className="flex-1 px-3 py-2 border border-outline-variant rounded-lg text-sm outline-none"
                     />
                     <button
                       onClick={submitManualCode}
@@ -409,25 +509,25 @@ export default function NewTransactionPage() {
                       Confirm
                     </button>
                   </div>
-                  {mpesaError && <p className="text-error text-body-sm">{mpesaError}</p>}
+                  {mpesaError && <p className="text-error text-sm">{mpesaError}</p>}
                 </div>
               )}
               {mpesaPhase === "success" && (
-                <p className="text-body-sm text-green-700 flex items-center gap-2">
+                <p className="text-sm text-green-700 flex items-center gap-2">
                   <span className="material-symbols-outlined text-[18px]">check_circle</span> Payment
                   confirmed. Redirecting…
                 </p>
               )}
               {mpesaPhase === "failed" && (
                 <div className="space-y-2">
-                  <p className="text-error text-body-sm">{mpesaError}</p>
+                  <p className="text-error text-sm">{mpesaError}</p>
                   {pendingTxId && (
                     <div className="flex gap-2">
                       <input
                         value={manualCode}
                         onChange={(e) => setManualCode(e.target.value)}
                         placeholder="Enter M-Pesa code manually"
-                        className="flex-1 px-3 py-2 border border-outline-variant rounded-lg text-body-sm outline-none"
+                        className="flex-1 px-3 py-2 border border-outline-variant rounded-lg text-sm outline-none"
                       />
                       <button
                         onClick={submitManualCode}

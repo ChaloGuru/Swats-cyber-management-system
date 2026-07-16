@@ -73,6 +73,7 @@ export default function AdminUsersPage() {
         </div>
 
         <div className="bg-white border border-outline-variant rounded-lg shadow-sm overflow-hidden">
+          <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead className="bg-surface-container-low border-b border-outline-variant">
               <tr>
@@ -132,6 +133,7 @@ export default function AdminUsersPage() {
               ))}
             </tbody>
           </table>
+          </div>
         </div>
       </div>
 

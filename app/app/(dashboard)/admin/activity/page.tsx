@@ -18,6 +18,9 @@ type AdminOption = { id: string; name: string };
 const ACTION_ICONS: Record<string, string> = {
   create: "add_circle",
   update: "edit",
+  "price-change": "sell",
+  "negotiated-price": "handshake",
+  activate: "check_circle",
   deactivate: "block",
   disable: "block",
   enable: "check_circle",

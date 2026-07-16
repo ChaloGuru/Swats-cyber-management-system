@@ -44,14 +44,40 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     .where(eq(services.id, id))
     .returning();
 
-  await logAudit({
-    adminId: user.id,
-    action: parsed.data.active === false ? "deactivate" : "update",
-    entity: "service",
-    entityId: id,
-    before,
-    after: updated,
-  });
+  // Price changes get their own audit action (with just the price delta) so
+  // they're easy to find in the activity log separately from name/category
+  // edits or activate/deactivate toggles. This never touches transaction_items
+  // -- past sales keep the unit_price they were rung up at.
+  const priceChanged =
+    parsed.data.price !== undefined && Number(before.price) !== Number(updated.price);
+
+  if (priceChanged) {
+    await logAudit({
+      adminId: user.id,
+      action: "price-change",
+      entity: "service",
+      entityId: id,
+      before: { name: before.name, price: before.price },
+      after: { name: updated.name, price: updated.price },
+    });
+  }
+
+  const otherFieldsChanged =
+    parsed.data.name !== undefined ||
+    parsed.data.category !== undefined ||
+    parsed.data.pricingType !== undefined ||
+    parsed.data.active !== undefined;
+
+  if (otherFieldsChanged) {
+    await logAudit({
+      adminId: user.id,
+      action: parsed.data.active === false ? "deactivate" : parsed.data.active === true ? "activate" : "update",
+      entity: "service",
+      entityId: id,
+      before,
+      after: updated,
+    });
+  }
 
   return NextResponse.json(updated);
 }

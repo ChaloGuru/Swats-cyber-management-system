@@ -9,6 +9,10 @@ import { logAudit } from "@/lib/audit";
 const lineItemSchema = z.object({
   serviceId: z.string().uuid(),
   quantity: z.coerce.number().positive(),
+  // Optional negotiated price for this transaction only -- when omitted we
+  // use the service's current catalog price. Never retroactively touches
+  // the services table or any other transaction's stored unit_price.
+  unitPrice: z.coerce.number().nonnegative().optional(),
 });
 
 const createSchema = z.object({
@@ -133,9 +137,10 @@ export async function POST(req: Request) {
 
   const lineItems = data.items.map((item) => {
     const service = serviceMap.get(item.serviceId)!;
-    const unitPrice = Number(service.price);
+    const catalogPrice = Number(service.price);
+    const unitPrice = item.unitPrice !== undefined ? item.unitPrice : catalogPrice;
     const lineTotal = unitPrice * item.quantity;
-    return { ...item, unitPrice, lineTotal };
+    return { ...item, unitPrice, catalogPrice, negotiated: unitPrice !== catalogPrice, lineTotal };
   });
 
   const total = lineItems.reduce((sum, i) => sum + i.lineTotal, 0);
@@ -192,6 +197,18 @@ export async function POST(req: Request) {
     entityId: tx.id,
     after: { ...tx, items: lineItems },
   });
+
+  const negotiatedItems = lineItems.filter((i) => i.negotiated);
+  if (negotiatedItems.length > 0) {
+    await logAudit({
+      adminId: user.id,
+      action: "negotiated-price",
+      entity: "transaction",
+      entityId: tx.id,
+      before: negotiatedItems.map((i) => ({ serviceId: i.serviceId, catalogPrice: i.catalogPrice })),
+      after: negotiatedItems.map((i) => ({ serviceId: i.serviceId, unitPrice: i.unitPrice })),
+    });
+  }
 
   return NextResponse.json({ ...tx, items: lineItems }, { status: 201 });
 }
