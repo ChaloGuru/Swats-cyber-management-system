@@ -5,6 +5,7 @@ import { users } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { requireSuperadmin } from "@/lib/session";
 import { logAudit } from "@/lib/audit";
+import { SAFE_USER_COLUMNS } from "@/lib/user-columns";
 
 const schema = z.object({ status: z.enum(["active", "disabled"]) });
 
@@ -33,7 +34,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     .update(users)
     .set({ status: parsed.data.status })
     .where(eq(users.id, id))
-    .returning();
+    .returning(SAFE_USER_COLUMNS);
 
   await logAudit({
     adminId: superadmin.id,

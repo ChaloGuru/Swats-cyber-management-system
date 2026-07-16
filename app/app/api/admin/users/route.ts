@@ -7,6 +7,7 @@ import { users } from "@/db/schema";
 import { desc } from "drizzle-orm";
 import { requireSuperadmin } from "@/lib/session";
 import { logAudit } from "@/lib/audit";
+import { SAFE_USER_COLUMNS } from "@/lib/user-columns";
 
 const createSchema = z.object({
   name: z.string().min(1),
@@ -21,16 +22,7 @@ export async function GET() {
     return res as Response;
   }
   const all = await db
-    .select({
-      id: users.id,
-      name: users.name,
-      email: users.email,
-      phone: users.phone,
-      role: users.role,
-      status: users.status,
-      mustResetPassword: users.mustResetPassword,
-      createdAt: users.createdAt,
-    })
+    .select(SAFE_USER_COLUMNS)
     .from(users)
     .orderBy(desc(users.createdAt));
   return NextResponse.json(all);
@@ -65,7 +57,7 @@ export async function POST(req: Request) {
       mustResetPassword: true,
       createdBy: superadmin.id,
     })
-    .returning();
+    .returning(SAFE_USER_COLUMNS);
 
   await logAudit({
     adminId: superadmin.id,

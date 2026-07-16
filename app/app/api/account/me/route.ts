@@ -5,20 +5,7 @@ import { users } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { requireUser } from "@/lib/session";
 import { logAudit } from "@/lib/audit";
-
-// Selecting only safe columns explicitly -- password_hash must never be
-// serialized in any API response, even accidentally via a wildcard select.
-const SAFE_COLUMNS = {
-  id: users.id,
-  name: users.name,
-  email: users.email,
-  phone: users.phone,
-  role: users.role,
-  status: users.status,
-  avatarUrl: users.avatarUrl,
-  lastLoginAt: users.lastLoginAt,
-  createdAt: users.createdAt,
-};
+import { SAFE_USER_COLUMNS as SAFE_COLUMNS } from "@/lib/user-columns";
 
 const updateSchema = z.object({
   name: z.string().min(1).optional(),
