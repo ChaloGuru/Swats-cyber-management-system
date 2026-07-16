@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Admin Management | Swats Cyber Services</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-secondary-fixed": "#001b3d",
+                        "on-secondary": "#ffffff",
+                        "primary": "#001e40",
+                        "secondary-fixed": "#d6e3ff",
+                        "primary-fixed-dim": "#a7c8ff",
+                        "on-secondary-container": "#003c7b",
+                        "primary-fixed": "#d5e3ff",
+                        "surface-container-high": "#dee8ff",
+                        "background": "#f9f9ff",
+                        "surface-bright": "#f9f9ff",
+                        "inverse-surface": "#263143",
+                        "surface-variant": "#d8e3fb",
+                        "tertiary-container": "#003c27",
+                        "on-surface": "#111c2d",
+                        "surface-container": "#e7eeff",
+                        "error-container": "#ffdad6",
+                        "surface": "#f9f9ff",
+                        "primary-container": "#003366",
+                        "surface-container-highest": "#d8e3fb",
+                        "on-primary-fixed": "#001b3c",
+                        "inverse-primary": "#a7c8ff",
+                        "outline-variant": "#c3c6d1",
+                        "secondary-container": "#74a9ff",
+                        "on-tertiary": "#ffffff",
+                        "on-primary": "#ffffff",
+                        "inverse-on-surface": "#ecf1ff",
+                        "surface-dim": "#cfdaf2",
+                        "surface-tint": "#3a5f94",
+                        "secondary-fixed-dim": "#a9c7ff",
+                        "on-secondary-fixed-variant": "#00468c",
+                        "on-tertiary-container": "#00b27b",
+                        "surface-container-low": "#f0f3ff",
+                        "on-primary-fixed-variant": "#1f477b",
+                        "on-tertiary-fixed-variant": "#005236",
+                        "on-tertiary-fixed": "#002113",
+                        "tertiary-fixed-dim": "#4edea3",
+                        "on-primary-container": "#799dd6",
+                        "on-background": "#111c2d",
+                        "secondary": "#1b5eaf",
+                        "outline": "#737780",
+                        "error": "#ba1a1a",
+                        "on-error": "#ffffff",
+                        "on-error-container": "#93000a",
+                        "tertiary": "#002416",
+                        "surface-container-lowest": "#ffffff",
+                        "on-surface-variant": "#43474f",
+                        "tertiary-fixed": "#6ffbbe"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "margin-mobile": "16px",
+                        "unit": "4px",
+                        "sidebar-width": "260px",
+                        "margin-desktop": "32px",
+                        "gutter": "16px"
+                    },
+                    "fontFamily": {
+                        "body-lg": ["Inter"],
+                        "headline-lg": ["Inter"],
+                        "headline-lg-mobile": ["Inter"],
+                        "headline-md": ["Inter"],
+                        "label-bold": ["Inter"],
+                        "body-sm": ["Inter"],
+                        "mono-stats": ["Inter"]
+                    },
+                    "fontSize": {
+                        "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "headline-lg": ["30px", {"lineHeight": "38px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "headline-lg-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "700"}],
+                        "headline-md": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                        "label-bold": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                        "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "mono-stats": ["18px", {"lineHeight": "24px", "fontWeight": "700"}]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            display: inline-block;
+            vertical-align: middle;
+        }
+        body { font-family: 'Inter', sans-serif; }
+        .sidebar-active { border-left: 4px solid #1b5eaf; }
+        .glass-overlay { backdrop-filter: blur(8px); background-color: rgba(0, 30, 64, 0.4); }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background min-h-screen">
+<!-- Navigation Drawer (Desktop Sidebar) -->
+<aside class="hidden md:flex flex-col w-[260px] h-screen fixed left-0 top-0 bg-white dark:bg-primary border-r border-outline-variant dark:border-on-primary-fixed-variant shadow-sm z-50 overflow-y-auto">
+<div class="p-6">
+<h1 class="font-headline-md text-headline-md font-bold text-primary dark:text-primary-fixed">Swats Cyber</h1>
+</div>
+<nav class="flex-1">
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-low transition-colors font-body-sm text-body-sm" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span>Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-low transition-colors font-body-sm text-body-sm" href="#">
+<span class="material-symbols-outlined" data-icon="point_of_sale">point_of_sale</span>
+<span>New Transaction</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-low transition-colors font-body-sm text-body-sm" href="#">
+<span class="material-symbols-outlined" data-icon="history">history</span>
+<span>History</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-low transition-colors font-body-sm text-body-sm" href="#">
+<span class="material-symbols-outlined" data-icon="settings_suggest">settings_suggest</span>
+<span>Services</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-low transition-colors font-body-sm text-body-sm" href="#">
+<span class="material-symbols-outlined" data-icon="inventory_2">inventory_2</span>
+<span>Inventory</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-low transition-colors font-body-sm text-body-sm" href="#">
+<span class="material-symbols-outlined" data-icon="payments">payments</span>
+<span>Expenses</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-low transition-colors font-body-sm text-body-sm" href="#">
+<span class="material-symbols-outlined" data-icon="assessment">assessment</span>
+<span>Reports</span>
+</a>
+<!-- Active Navigation -->
+<a class="flex items-center gap-3 px-4 py-3 bg-secondary-fixed dark:bg-secondary-container text-on-secondary-fixed-variant dark:text-on-secondary-container border-l-4 border-secondary font-label-bold" href="#">
+<span class="material-symbols-outlined" data-icon="admin_panel_settings">admin_panel_settings</span>
+<span>Admin Mgmt</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-low transition-colors font-body-sm text-body-sm" href="#">
+<span class="material-symbols-outlined" data-icon="list_alt">list_alt</span>
+<span>Activity Log</span>
+</a>
+</nav>
+<div class="p-4 border-t border-outline-variant">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-secondary-container flex items-center justify-center text-on-secondary-container font-bold">JD</div>
+<div>
+<p class="text-body-sm font-label-bold">John Doe</p>
+<p class="text-[10px] text-outline">Super Admin</p>
+</div>
+</div>
+</div>
+</aside>
+<!-- Mobile Top App Bar -->
+<header class="md:hidden w-full h-16 fixed top-0 z-40 bg-surface border-b border-outline-variant flex justify-between items-center px-4">
+<div class="flex items-center gap-4">
+<button class="p-2 active:scale-95 transition-transform rounded-full hover:bg-surface-container">
+<span class="material-symbols-outlined" data-icon="menu">menu</span>
+</button>
+<h1 class="font-headline-md text-headline-md font-bold text-primary">Admin Mgmt</h1>
+</div>
+<div class="w-10 h-10 rounded-full bg-secondary-container flex items-center justify-center text-on-secondary-container font-bold text-xs">AP</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="md:ml-[260px] pt-16 md:pt-0 p-6 md:p-margin-desktop min-h-screen">
+<header class="hidden md:flex justify-between items-end mb-8">
+<div>
+<h2 class="font-headline-lg text-headline-lg text-primary">Admin Management</h2>
+<p class="text-on-surface-variant font-body-sm">Manage system administrators and security protocols.</p>
+</div>
+<button class="bg-primary text-on-primary px-6 py-3 rounded-lg font-label-bold flex items-center gap-2 hover:bg-primary-container transition-colors shadow-md" onclick="openModal()">
+<span class="material-symbols-outlined" data-icon="person_add">person_add</span>
+                Add Admin
+            </button>
+</header>
+<!-- Stats Overview (Asymmetric/Bento Pattern) -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-gutter mb-8">
+<div class="md:col-span-2 bg-white p-6 rounded-xl border border-outline-variant shadow-sm flex flex-col justify-between h-40">
+<div class="flex justify-between items-start">
+<span class="text-on-surface-variant font-label-bold uppercase">System Security Status</span>
+<span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-[10px] font-bold">SECURE</span>
+</div>
+<div>
+<p class="text-3xl font-bold text-primary">High Integrity</p>
+<p class="text-body-sm text-on-surface-variant">Last full audit performed 4h ago</p>
+</div>
+</div>
+<div class="bg-white p-6 rounded-xl border border-outline-variant shadow-sm flex flex-col justify-center h-40">
+<p class="text-on-surface-variant font-label-bold uppercase mb-2">Active Admins</p>
+<p class="text-4xl font-mono-stats text-primary">12</p>
+<div class="flex items-center gap-1 mt-2 text-green-600 font-label-bold">
+<span class="material-symbols-outlined text-sm" data-icon="trending_up">trending_up</span>
+<span>2 online</span>
+</div>
+</div>
+<div class="bg-white p-6 rounded-xl border border-outline-variant shadow-sm flex flex-col justify-center h-40">
+<p class="text-on-surface-variant font-label-bold uppercase mb-2">Pending Resets</p>
+<p class="text-4xl font-mono-stats text-error">0</p>
+<p class="text-body-sm text-outline mt-2 italic">All clear</p>
+</div>
+</div>
+<!-- Table Container -->
+<div class="bg-white rounded-xl border border-outline-variant shadow-sm overflow-hidden">
+<div class="p-6 border-b border-outline-variant flex flex-col md:flex-row md:items-center justify-between gap-4">
+<div class="relative w-full md:w-96">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline" data-icon="search">search</span>
+<input class="w-full pl-10 pr-4 py-2 bg-surface-container-low border border-outline-variant rounded-lg focus:ring-2 focus:ring-secondary/20 focus:border-secondary outline-none transition-all" placeholder="Search by name or email..." type="text"/>
+</div>
+<div class="flex items-center gap-2">
+<button class="p-2 hover:bg-surface-container rounded-lg border border-outline-variant text-on-surface-variant">
+<span class="material-symbols-outlined" data-icon="filter_list">filter_list</span>
+</button>
+<button class="p-2 hover:bg-surface-container rounded-lg border border-outline-variant text-on-surface-variant">
+<span class="material-symbols-outlined" data-icon="download">download</span>
+</button>
+</div>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left">
+<thead class="bg-surface-container-lowest">
+<tr>
+<th class="px-6 py-4 font-label-bold text-on-surface-variant uppercase border-b border-outline-variant">Admin Profile</th>
+<th class="px-6 py-4 font-label-bold text-on-surface-variant uppercase border-b border-outline-variant">Status</th>
+<th class="px-6 py-4 font-label-bold text-on-surface-variant uppercase border-b border-outline-variant">Last Active</th>
+<th class="px-6 py-4 font-label-bold text-on-surface-variant uppercase border-b border-outline-variant text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant">
+<!-- Admin Row 1 -->
+<tr class="hover:bg-surface-container-low transition-colors group">
+<td class="px-6 py-4">
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 rounded-full overflow-hidden bg-surface-variant">
+<img class="w-full h-full object-cover" data-alt="A professional headshot of a middle-aged man with short dark hair, wearing a navy blue corporate shirt. The lighting is crisp and studio-quality, emphasizing a professional and trustworthy demeanor. He stands against a clean, light gray background that fits a modern enterprise UI aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuACKRD7veU9o_8w0pRPv2UoLyPXTcNb_TnZE0BHYxySQKXtBYcxAbNW1-zRilqiNyr6lCJ-SkQOfazAK8GmJ5_Gj5YfdykgJPnl7LSgvi0asQTIgrK0diA5CLiyOJUKrqxq258evZfa8VbasHmXQDar0Ru_Guf9a2wKtEeNkZ3I0WEE9V-Jn6_gET8mrXj3zK5vuadvFVt6xxWlCvl3Pzm7CJZjcgSfL1Wd3gTzxUuoulL7nq9abF-m2RmUDtbpn6bKZsi2rq5IWQ"/>
+</div>
+<div>
+<p class="font-label-bold text-primary">Samuel Mwangi</p>
+<p class="text-body-sm text-outline">samuel.m@swatscyber.com</p>
+</div>
+</div>
+</td>
+<td class="px-6 py-4">
+<span class="px-3 py-1 rounded-full text-[10px] font-bold bg-green-100 text-green-700">ACTIVE</span>
+</td>
+<td class="px-6 py-4 font-body-sm text-on-surface-variant">Today, 09:42 AM</td>
+<td class="px-6 py-4 text-right">
+<div class="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+<button class="px-3 py-1.5 rounded-lg border border-secondary text-secondary hover:bg-secondary-fixed transition-colors text-xs font-label-bold">Reset Password</button>
+<button class="px-3 py-1.5 rounded-lg bg-error/10 text-error hover:bg-error/20 transition-colors text-xs font-label-bold">Deactivate</button>
+</div>
+</td>
+</tr>
+<!-- Admin Row 2 -->
+<tr class="hover:bg-surface-container-low transition-colors group">
+<td class="px-6 py-4">
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 rounded-full overflow-hidden bg-surface-variant">
+<img class="w-full h-full object-cover" data-alt="A professional portrait of a young woman with a confident smile, wearing glasses and a formal white blouse. The setting is a minimalist, bright office environment with a professional navy blue and white color scheme. The image is captured with soft bokeh, creating a sense of corporate professionalism and modern accessibility." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCr9PUW9rsFW8uRuev63vtpBnCjK9sw75hTrsCg7-3G3fFdAZbqpZDkK1ZH6j_D0ZHF5UeoQyJ3J0s0nnmGba_T_Xy4mlcFxSkqodn5ZgDKiWpHg_iN0r-ajmU5PehYJKzY4m_4YBGh6VA3adGxvjKE8xIZIP7D0CIVKLTz0Ci9VWeGH2j39uwP0hQ1rJn7I6fY5LKDmwQa-vRs2W5aJa0s16BYRoa7s_IMdkbB4U8FXqZEYEm-fty0yhrOysjMQ_v1ltCAuzm1Uw"/>
+</div>
+<div>
+<p class="font-label-bold text-primary">Beatrice Anyango</p>
+<p class="text-body-sm text-outline">b.anyango@swatscyber.com</p>
+</div>
+</div>
+</td>
+<td class="px-6 py-4">
+<span class="px-3 py-1 rounded-full text-[10px] font-bold bg-green-100 text-green-700">ACTIVE</span>
+</td>
+<td class="px-6 py-4 font-body-sm text-on-surface-variant">Yesterday, 05:15 PM</td>
+<td class="px-6 py-4 text-right">
+<div class="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+<button class="px-3 py-1.5 rounded-lg border border-secondary text-secondary hover:bg-secondary-fixed transition-colors text-xs font-label-bold">Reset Password</button>
+<button class="px-3 py-1.5 rounded-lg bg-error/10 text-error hover:bg-error/20 transition-colors text-xs font-label-bold">Deactivate</button>
+</div>
+</td>
+</tr>
+<!-- Admin Row 3 -->
+<tr class="hover:bg-surface-container-low transition-colors group">
+<td class="px-6 py-4">
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 rounded-full overflow-hidden bg-surface-variant">
+<img class="w-full h-full object-cover" data-alt="A professional and serious portrait of a tech expert with a short beard and a dark navy sweater. The background is a blurred server room with subtle blue LED indicators, emphasizing a high-security and technical environment. The overall lighting is cool-toned and fits perfectly within a secure admin dashboard interface." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBz4dIww-aZvxwLdqJ45K4KDqLebUnIjC_9x_VkoqTOJC0CJxyyPuF1mc8mp4TXO4pigY2EnUGUQtskQaZylEjYSLAfDM29HT44dNdwaEwjNSgM7E-7lB-vf3skZGxj8cANmcX6BEco3Et6453mvh0FPtN13BQbbqEYlWHD5SJwv1Y3FWvjR47dzY3tCVGmunhYBQ9fIl6XuczlSwYn9ELUSFKlg3fkh3C4gc0DVY0C9G1dLfoWx8myngBQWnN4KeiWaETxxEUb6w"/>
+</div>
+<div>
+<p class="font-label-bold text-primary">Kevin Omondi</p>
+<p class="text-body-sm text-outline">komondi@swatscyber.com</p>
+</div>
+</div>
+</td>
+<td class="px-6 py-4">
+<span class="px-3 py-1 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700">DEACTIVATED</span>
+</td>
+<td class="px-6 py-4 font-body-sm text-on-surface-variant">12 Oct, 2023</td>
+<td class="px-6 py-4 text-right">
+<div class="flex justify-end gap-2">
+<button class="px-3 py-1.5 rounded-lg bg-secondary text-on-secondary hover:opacity-90 transition-opacity text-xs font-label-bold">Activate Account</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="p-4 bg-surface-container-lowest border-t border-outline-variant flex justify-between items-center">
+<p class="text-body-sm text-on-surface-variant">Showing 3 of 12 admins</p>
+<div class="flex items-center gap-2">
+<button class="p-2 border border-outline-variant rounded-lg disabled:opacity-30" disabled="">
+<span class="material-symbols-outlined" data-icon="chevron_left">chevron_left</span>
+</button>
+<button class="p-2 border border-outline-variant rounded-lg">
+<span class="material-symbols-outlined" data-icon="chevron_right">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+</main>
+<!-- Mobile Navigation Bar -->
+<nav class="md:hidden fixed bottom-0 w-full h-16 bg-white border-t border-outline-variant flex justify-around items-center z-50">
+<button class="flex flex-col items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined" data-icon="add_shopping_cart">add_shopping_cart</span>
+<span class="text-[10px] font-label-bold">Sale</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined" data-icon="history">history</span>
+<span class="text-[10px] font-label-bold">History</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined" data-icon="analytics">analytics</span>
+<span class="text-[10px] font-label-bold">Reports</span>
+</button>
+<button class="flex flex-col items-center justify-center text-secondary">
+<span class="material-symbols-outlined" data-icon="more_horiz">more_horiz</span>
+<span class="text-[10px] font-label-bold">Menu</span>
+</button>
+</nav>
+<!-- Add Admin Modal -->
+<div class="fixed inset-0 z-[100] hidden flex items-center justify-center p-4" id="addAdminModal">
+<div class="absolute inset-0 glass-overlay" onclick="closeModal()"></div>
+<div class="relative bg-white w-full max-w-md rounded-2xl shadow-xl overflow-hidden animate-in fade-in zoom-in duration-300">
+<div class="p-6 border-b border-outline-variant flex justify-between items-center bg-primary text-on-primary">
+<h3 class="font-headline-md text-headline-md">Add New Admin</h3>
+<button class="material-symbols-outlined hover:bg-white/10 rounded-full p-1" data-icon="close" onclick="closeModal()">close</button>
+</div>
+<form class="p-6 space-y-4">
+<div>
+<label class="block font-label-bold text-on-surface-variant mb-1 uppercase tracking-wider">Full Name</label>
+<input class="w-full px-4 py-3 rounded-lg border border-outline-variant bg-surface focus:ring-2 focus:ring-secondary/20 focus:border-secondary outline-none transition-all" placeholder="e.g. Jane Smith" type="text"/>
+</div>
+<div>
+<label class="block font-label-bold text-on-surface-variant mb-1 uppercase tracking-wider">Email Address</label>
+<input class="w-full px-4 py-3 rounded-lg border border-outline-variant bg-surface focus:ring-2 focus:ring-secondary/20 focus:border-secondary outline-none transition-all" placeholder="jane.s@swatscyber.com" type="email"/>
+</div>
+<div>
+<label class="block font-label-bold text-on-surface-variant mb-1 uppercase tracking-wider">Phone Number</label>
+<input class="w-full px-4 py-3 rounded-lg border border-outline-variant bg-surface focus:ring-2 focus:ring-secondary/20 focus:border-secondary outline-none transition-all" placeholder="+254 7XX XXX XXX" type="tel"/>
+</div>
+<div>
+<label class="block font-label-bold text-on-surface-variant mb-1 uppercase tracking-wider">Temporary Password</label>
+<div class="relative">
+<input class="w-full px-4 py-3 rounded-lg border border-outline-variant bg-surface-container font-mono text-primary outline-none" id="tempPass" readonly="" type="password" value="SWATS-2024-X9"/>
+<button class="absolute right-3 top-1/2 -translate-y-1/2 text-secondary hover:text-secondary-container" onclick="generatePass()" type="button">
+<span class="material-symbols-outlined" data-icon="refresh">refresh</span>
+</button>
+</div>
+<p class="text-[10px] text-outline mt-1">User will be prompted to change this upon first login.</p>
+</div>
+<div class="pt-4 flex gap-3">
+<button class="flex-1 py-3 border border-outline-variant rounded-lg font-label-bold text-on-surface-variant hover:bg-surface-container transition-colors" onclick="closeModal()" type="button">Cancel</button>
+<button class="flex-1 py-3 bg-primary text-on-primary rounded-lg font-label-bold hover:bg-primary-container transition-colors shadow-md" type="submit">Create Account</button>
+</div>
+</form>
+</div>
+</div>
+<!-- Notification Toast (Hidden by default) -->
+<div class="fixed bottom-24 md:bottom-8 right-8 z-[110] bg-inverse-surface text-inverse-on-surface px-6 py-3 rounded-lg shadow-xl flex items-center gap-3 translate-y-20 transition-transform duration-300 pointer-events-none" id="toast">
+<span class="material-symbols-outlined text-green-400" data-icon="check_circle">check_circle</span>
+<span class="font-body-sm" id="toastMessage">Action completed successfully</span>
+</div>
+<script>
+        function openModal() {
+            const modal = document.getElementById('addAdminModal');
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('addAdminModal');
+            modal.classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+
+        function generatePass() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let pass = 'SWATS-';
+            for (let i = 0; i < 6; i++) {
+                pass += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            document.getElementById('tempPass').value = pass;
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMessage');
+            toastMsg.innerText = message;
+            toast.classList.remove('translate-y-20');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20');
+            }, 3000);
+        }
+
+        // Intercept form submission
+        document.querySelector('form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            closeModal();
+            showToast('New administrator account created successfully');
+        });
+
+        // Simulating deactivation
+        document.querySelectorAll('button').forEach(btn => {
+            if (btn.innerText.includes('Deactivate')) {
+                btn.onclick = () => showToast('Admin account has been deactivated');
+            }
+            if (btn.innerText.includes('Reset Password')) {
+                btn.onclick = () => showToast('Password reset link sent to administrator');
+            }
+        });
+    </script>
+</body></html>

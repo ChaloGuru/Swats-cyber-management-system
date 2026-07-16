@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>New Transaction | Swats Cyber Services</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-secondary-fixed": "#001b3d",
+                        "on-secondary": "#ffffff",
+                        "primary": "#001e40",
+                        "secondary-fixed": "#d6e3ff",
+                        "primary-fixed-dim": "#a7c8ff",
+                        "on-secondary-container": "#003c7b",
+                        "primary-fixed": "#d5e3ff",
+                        "surface-container-high": "#dee8ff",
+                        "background": "#f9f9ff",
+                        "surface-bright": "#f9f9ff",
+                        "inverse-surface": "#263143",
+                        "surface-variant": "#d8e3fb",
+                        "tertiary-container": "#003c27",
+                        "on-surface": "#111c2d",
+                        "surface-container": "#e7eeff",
+                        "error-container": "#ffdad6",
+                        "surface": "#f9f9ff",
+                        "primary-container": "#003366",
+                        "surface-container-highest": "#d8e3fb",
+                        "on-primary-fixed": "#001b3c",
+                        "inverse-primary": "#a7c8ff",
+                        "outline-variant": "#c3c6d1",
+                        "secondary-container": "#74a9ff",
+                        "on-tertiary": "#ffffff",
+                        "on-primary": "#ffffff",
+                        "inverse-on-surface": "#ecf1ff",
+                        "surface-dim": "#cfdaf2",
+                        "surface-tint": "#3a5f94",
+                        "secondary-fixed-dim": "#a9c7ff",
+                        "on-secondary-fixed-variant": "#00468c",
+                        "on-tertiary-container": "#00b27b",
+                        "surface-container-low": "#f0f3ff",
+                        "on-primary-fixed-variant": "#1f477b",
+                        "on-tertiary-fixed-variant": "#005236",
+                        "on-tertiary-fixed": "#002113",
+                        "tertiary-fixed-dim": "#4edea3",
+                        "on-primary-container": "#799dd6",
+                        "on-background": "#111c2d",
+                        "secondary": "#1b5eaf",
+                        "outline": "#737780",
+                        "error": "#ba1a1a",
+                        "on-error": "#ffffff",
+                        "on-error-container": "#93000a",
+                        "tertiary": "#002416",
+                        "surface-container-lowest": "#ffffff",
+                        "on-surface-variant": "#43474f",
+                        "tertiary-fixed": "#6ffbbe"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "4px",
+                        "lg": "8px",
+                        "xl": "12px",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "margin-mobile": "16px",
+                        "unit": "4px",
+                        "sidebar-width": "260px",
+                        "margin-desktop": "32px",
+                        "gutter": "16px"
+                    },
+                    "fontFamily": {
+                        "body-lg": ["Inter"],
+                        "headline-lg": ["Inter"],
+                        "headline-lg-mobile": ["Inter"],
+                        "headline-md": ["Inter"],
+                        "label-bold": ["Inter"],
+                        "body-sm": ["Inter"],
+                        "mono-stats": ["Inter"]
+                    },
+                    "fontSize": {
+                        "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "headline-lg": ["30px", {"lineHeight": "38px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "headline-lg-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "700"}],
+                        "headline-md": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                        "label-bold": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                        "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "mono-stats": ["18px", {"lineHeight": "24px", "fontWeight": "700"}]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .animate-spin-slow {
+            animation: spin 2s linear infinite;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background font-body-sm overflow-hidden h-screen flex">
+<!-- Navigation Drawer (Desktop) -->
+<aside class="hidden md:flex flex-col w-[260px] h-full overflow-y-auto bg-white border-r border-outline-variant shadow-sm z-50">
+<div class="p-6">
+<h1 class="font-headline-md text-headline-md font-bold text-primary">Swats Cyber</h1>
+</div>
+<nav class="flex-1 px-2 space-y-1">
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-low transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="font-label-bold">Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 bg-secondary-fixed text-on-secondary-fixed-variant border-l-4 border-secondary font-label-bold" href="#">
+<span class="material-symbols-outlined" data-icon="point_of_sale">point_of_sale</span>
+<span>New Transaction</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-low transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="history">history</span>
+<span class="font-label-bold text-label-bold">History</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-low transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="settings_suggest">settings_suggest</span>
+<span class="font-label-bold text-label-bold">Services</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-low transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="inventory_2">inventory_2</span>
+<span class="font-label-bold text-label-bold">Inventory</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-low transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="payments">payments</span>
+<span class="font-label-bold text-label-bold">Expenses</span>
+</a>
+</nav>
+<div class="p-4 border-t border-outline-variant">
+<div class="flex items-center gap-3 px-2 py-2">
+<div class="w-8 h-8 rounded-full bg-primary-fixed flex items-center justify-center text-primary font-bold">A</div>
+<div class="flex flex-col">
+<span class="font-label-bold text-on-surface text-[11px]">Admin Admin</span>
+<span class="text-[10px] text-on-surface-variant">Online</span>
+</div>
+</div>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="flex-1 flex flex-col h-full md:ml-0 overflow-hidden relative">
+<!-- Top App Bar -->
+<header class="w-full h-16 flex justify-between items-center px-4 md:px-margin-desktop bg-surface z-40">
+<div class="flex items-center gap-3">
+<button class="md:hidden p-2 active:scale-95 transition-transform rounded-full hover:bg-surface-container">
+<span class="material-symbols-outlined" data-icon="menu">menu</span>
+</button>
+<div class="flex flex-col">
+<h2 class="font-headline-md text-headline-md font-bold text-primary">New Transaction</h2>
+<span class="text-[12px] font-label-bold text-secondary">Today's Total: KES 4,500</span>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="hidden sm:flex flex-col items-end">
+<span class="text-[10px] text-on-surface-variant uppercase tracking-wider">Station 01</span>
+<span class="font-label-bold text-on-surface">Main Counter</span>
+</div>
+<div class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant overflow-hidden cursor-pointer active:scale-95 transition-transform">
+<span class="material-symbols-outlined" data-icon="account_circle">account_circle</span>
+</div>
+</div>
+</header>
+<!-- POS Canvas -->
+<div class="flex-1 overflow-hidden flex flex-col md:flex-row pb-16 md:pb-0">
+<!-- Left: Service Picker (Scrollable) -->
+<section class="flex-1 overflow-y-auto p-4 space-y-6 bg-background">
+<!-- Search -->
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline" data-icon="search">search</span>
+<input class="w-full pl-10 pr-4 py-3 rounded-lg border border-outline-variant focus:border-secondary focus:ring-1 focus:ring-secondary/10 transition-all outline-none" placeholder="Search services (e.g. B&W Print)..." type="text"/>
+</div>
+<!-- Categories -->
+<div class="space-y-8">
+<!-- Printing -->
+<div>
+<h3 class="font-label-bold text-on-surface-variant mb-3 flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]" data-icon="print">print</span>
+                            PRINTING & PHOTOCOPY
+                        </h3>
+<div class="grid grid-cols-2 lg:grid-cols-3 gap-3">
+<button class="p-4 bg-white border border-outline-variant rounded-lg text-left hover:border-secondary hover:shadow-sm active:bg-secondary-fixed transition-all group" onclick="addToCart('B&W Printing (A4)', 5)">
+<span class="block font-label-bold text-on-surface mb-1">B&W Printing</span>
+<span class="block text-[11px] text-on-surface-variant group-hover:text-secondary">KES 5.00 / pg</span>
+</button>
+<button class="p-4 bg-white border border-outline-variant rounded-lg text-left hover:border-secondary hover:shadow-sm active:bg-secondary-fixed transition-all group" onclick="addToCart('Color Printing (A4)', 20)">
+<span class="block font-label-bold text-on-surface mb-1">Color Printing</span>
+<span class="block text-[11px] text-on-surface-variant group-hover:text-secondary">KES 20.00 / pg</span>
+</button>
+<button class="p-4 bg-white border border-outline-variant rounded-lg text-left hover:border-secondary hover:shadow-sm active:bg-secondary-fixed transition-all group" onclick="addToCart('Photocopy B&W', 3)">
+<span class="block font-label-bold text-on-surface mb-1">Photocopy</span>
+<span class="block text-[11px] text-on-surface-variant group-hover:text-secondary">KES 3.00 / pg</span>
+</button>
+</div>
+</div>
+<!-- Online Apps -->
+<div>
+<h3 class="font-label-bold text-on-surface-variant mb-3 flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]" data-icon="app_registration">app_registration</span>
+                            ONLINE SERVICES
+                        </h3>
+<div class="grid grid-cols-2 lg:grid-cols-3 gap-3">
+<button class="p-4 bg-white border border-outline-variant rounded-lg text-left hover:border-secondary hover:shadow-sm active:bg-secondary-fixed transition-all group" onclick="addToCart('KRA Returns', 200)">
+<span class="block font-label-bold text-on-surface mb-1">KRA Returns</span>
+<span class="block text-[11px] text-on-surface-variant group-hover:text-secondary">KES 200.00</span>
+</button>
+<button class="p-4 bg-white border border-outline-variant rounded-lg text-left hover:border-secondary hover:shadow-sm active:bg-secondary-fixed transition-all group" onclick="addToCart('Good Conduct', 150)">
+<span class="block font-label-bold text-on-surface mb-1">Good Conduct</span>
+<span class="block text-[11px] text-on-surface-variant group-hover:text-secondary">KES 150.00</span>
+</button>
+<button class="p-4 bg-white border border-outline-variant rounded-lg text-left hover:border-secondary hover:shadow-sm active:bg-secondary-fixed transition-all group" onclick="addToCart('DL Renewal', 100)">
+<span class="block font-label-bold text-on-surface mb-1">DL Renewal</span>
+<span class="block text-[11px] text-on-surface-variant group-hover:text-secondary">KES 100.00</span>
+</button>
+</div>
+</div>
+<!-- Graphics -->
+<div>
+<h3 class="font-label-bold text-on-surface-variant mb-3 flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]" data-icon="design_services">design_services</span>
+                            DESIGN & GRAPHICS
+                        </h3>
+<div class="grid grid-cols-2 lg:grid-cols-3 gap-3">
+<button class="p-4 bg-white border border-outline-variant rounded-lg text-left hover:border-secondary hover:shadow-sm active:bg-secondary-fixed transition-all group" onclick="addToCart('Logo Design', 1500)">
+<span class="block font-label-bold text-on-surface mb-1">Logo Design</span>
+<span class="block text-[11px] text-on-surface-variant group-hover:text-secondary">KES 1,500.00</span>
+</button>
+<button class="p-4 bg-white border border-outline-variant rounded-lg text-left hover:border-secondary hover:shadow-sm active:bg-secondary-fixed transition-all group" onclick="addToCart('Business Cards', 500)">
+<span class="block font-label-bold text-on-surface mb-1">Business Cards</span>
+<span class="block text-[11px] text-on-surface-variant group-hover:text-secondary">KES 500.00</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- Right: Cart & Checkout (Desktop: Fixed Sidebar | Mobile: Scroll Bottom) -->
+<section class="w-full md:w-[400px] bg-white border-l border-outline-variant flex flex-col h-full shadow-lg md:shadow-none">
+<!-- Cart Header -->
+<div class="p-4 border-b border-outline-variant flex items-center justify-between">
+<span class="font-label-bold text-primary">CURRENT TRANSACTION</span>
+<button class="text-error text-[11px] font-label-bold uppercase tracking-tight flex items-center gap-1 hover:bg-error-container/20 px-2 py-1 rounded" onclick="clearCart()">
+<span class="material-symbols-outlined text-[14px]" data-icon="delete_sweep">delete_sweep</span>
+                        Clear
+                    </button>
+</div>
+<!-- Line Items -->
+<div class="flex-1 overflow-y-auto p-4 space-y-4 hide-scrollbar" id="cart-items">
+<!-- Dynamic Items Inject Here -->
+<div class="text-center py-10 text-on-surface-variant opacity-50 flex flex-col items-center">
+<span class="material-symbols-outlined text-4xl mb-2" data-icon="shopping_basket">shopping_basket</span>
+<p class="font-body-sm">No items in cart</p>
+</div>
+</div>
+<!-- Customer Info -->
+<div class="px-4 py-3 bg-surface-container-low border-y border-outline-variant">
+<button class="w-full flex items-center justify-between text-[12px] font-label-bold text-on-secondary-fixed-variant" id="toggle-customer" onclick="document.getElementById('customer-form').classList.toggle('hidden')">
+<span>ADD CUSTOMER (OPTIONAL)</span>
+<span class="material-symbols-outlined" data-icon="expand_more">expand_more</span>
+</button>
+<div class="hidden mt-3 space-y-2" id="customer-form">
+<input class="w-full text-sm px-3 py-2 border border-outline-variant rounded-lg focus:ring-1 focus:ring-secondary/20 outline-none" placeholder="Customer Name" type="text"/>
+<input class="w-full text-sm px-3 py-2 border border-outline-variant rounded-lg focus:ring-1 focus:ring-secondary/20 outline-none" placeholder="07XX XXX XXX" type="tel"/>
+</div>
+</div>
+<!-- Payment & Checkout -->
+<div class="p-4 bg-white space-y-4">
+<!-- Totals -->
+<div class="space-y-1">
+<div class="flex justify-between text-body-sm text-on-surface-variant">
+<span>Subtotal</span>
+<span id="subtotal">KES 0.00</span>
+</div>
+<div class="flex justify-between text-headline-md font-bold text-primary">
+<span>Total</span>
+<span id="total-val">KES 0.00</span>
+</div>
+</div>
+<!-- Payment Method Toggle -->
+<div class="flex p-1 bg-surface-container rounded-lg">
+<button class="flex-1 py-2 text-sm font-label-bold rounded transition-all bg-white text-primary shadow-sm" id="pay-cash" onclick="setPayment('cash')">CASH</button>
+<button class="flex-1 py-2 text-sm font-label-bold rounded transition-all text-on-surface-variant" id="pay-mpesa" onclick="setPayment('mpesa')">M-PESA</button>
+</div>
+<!-- M-Pesa Flow UI (Hidden by default) -->
+<div class="hidden space-y-3 pt-2" id="mpesa-flow">
+<div class="relative">
+<span class="absolute left-3 top-1/2 -translate-y-1/2 font-bold text-on-surface-variant">254</span>
+<input class="w-full pl-12 pr-4 py-3 border border-outline-variant rounded-lg font-mono-stats text-primary outline-none" placeholder="712345678" type="tel"/>
+</div>
+<button class="w-full py-3 bg-[#3EB549] text-white font-label-bold rounded-lg active:scale-95 transition-transform flex items-center justify-center gap-2" id="stk-btn" onclick="triggerSTK()">
+<span class="material-symbols-outlined" data-icon="send">send</span>
+                            SEND STK PUSH
+                        </button>
+<!-- STK Status Indicator -->
+<div class="hidden flex items-center gap-3 p-3 bg-tertiary-container/10 border border-tertiary/20 rounded-lg" id="stk-status">
+<div class="w-5 h-5 border-2 border-on-tertiary-container border-t-transparent rounded-full animate-spin"></div>
+<span class="text-[12px] font-label-bold text-on-tertiary-container">Waiting for Customer PIN...</span>
+</div>
+</div>
+<!-- Action Button -->
+<button class="w-full py-4 bg-primary text-white font-headline-md rounded-xl active:scale-95 transition-transform shadow-md hover:bg-primary/90 flex items-center justify-center gap-2" onclick="completeOrder()">
+<span class="material-symbols-outlined" data-icon="check_circle">check_circle</span>
+                        COMPLETE TRANSACTION
+                    </button>
+</div>
+</section>
+</div>
+<!-- Bottom Nav (Mobile) -->
+<nav class="md:hidden fixed bottom-0 w-full h-16 bg-white border-t border-outline-variant flex justify-around items-center z-50 pb-safe">
+<button class="flex flex-col items-center justify-center text-secondary">
+<span class="material-symbols-outlined" data-icon="add_shopping_cart">add_shopping_cart</span>
+<span class="text-[10px] font-label-bold">Sale</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined" data-icon="history">history</span>
+<span class="text-[10px] font-label-bold">History</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined" data-icon="analytics">analytics</span>
+<span class="text-[10px] font-label-bold">Reports</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined" data-icon="more_horiz">more_horiz</span>
+<span class="text-[10px] font-label-bold">Menu</span>
+</button>
+</nav>
+</main>
+<!-- Micro-interactions Script -->
+<script>
+        let cart = [];
+        let paymentMethod = 'cash';
+
+        function addToCart(name, price) {
+            const existing = cart.find(i => i.name === name);
+            if(existing) {
+                existing.qty++;
+            } else {
+                cart.push({ name, price, qty: 1 });
+            }
+            renderCart();
+        }
+
+        function updateQty(index, delta) {
+            cart[index].qty += delta;
+            if(cart[index].qty < 1) cart.splice(index, 1);
+            renderCart();
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cart-items');
+            if(cart.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-10 text-on-surface-variant opacity-50 flex flex-col items-center">
+                        <span class="material-symbols-outlined text-4xl mb-2" data-icon="shopping_basket">shopping_basket</span>
+                        <p class="font-body-sm">No items in cart</p>
+                    </div>`;
+                updateTotals();
+                return;
+            }
+
+            container.innerHTML = cart.map((item, idx) => `
+                <div class="flex items-center gap-3 bg-surface-container-low p-3 rounded-lg border border-outline-variant/30 transition-all">
+                    <div class="flex-1">
+                        <div class="font-label-bold text-on-surface">${item.name}</div>
+                        <div class="text-[11px] text-on-surface-variant">KES ${item.price.toFixed(2)}</div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <button onclick="updateQty(${idx}, -1)" class="w-8 h-8 flex items-center justify-center bg-white border border-outline-variant rounded-lg active:scale-90">-</button>
+                        <span class="font-mono-stats text-sm min-w-[20px] text-center">${item.qty}</span>
+                        <button onclick="updateQty(${idx}, 1)" class="w-8 h-8 flex items-center justify-center bg-white border border-outline-variant rounded-lg active:scale-90">+</button>
+                    </div>
+                    <div class="font-label-bold text-primary min-w-[60px] text-right">
+                        ${(item.price * item.qty).toFixed(0)}
+                    </div>
+                </div>
+            `).join('');
+
+            updateTotals();
+        }
+
+        function updateTotals() {
+            const total = cart.reduce((acc, item) => acc + (item.price * item.qty), 0);
+            document.getElementById('subtotal').innerText = `KES ${total.toLocaleString()}`;
+            document.getElementById('total-val').innerText = `KES ${total.toLocaleString()}`;
+        }
+
+        function clearCart() {
+            cart = [];
+            renderCart();
+        }
+
+        function setPayment(method) {
+            paymentMethod = method;
+            const cashBtn = document.getElementById('pay-cash');
+            const mpesaBtn = document.getElementById('pay-mpesa');
+            const mpesaFlow = document.getElementById('mpesa-flow');
+
+            if(method === 'cash') {
+                cashBtn.classList.add('bg-white', 'text-primary', 'shadow-sm');
+                mpesaBtn.classList.remove('bg-white', 'text-primary', 'shadow-sm');
+                mpesaBtn.classList.add('text-on-surface-variant');
+                mpesaFlow.classList.add('hidden');
+            } else {
+                mpesaBtn.classList.add('bg-white', 'text-primary', 'shadow-sm');
+                cashBtn.classList.remove('bg-white', 'text-primary', 'shadow-sm');
+                cashBtn.classList.add('text-on-surface-variant');
+                mpesaFlow.classList.remove('hidden');
+            }
+        }
+
+        function triggerSTK() {
+            const status = document.getElementById('stk-status');
+            const btn = document.getElementById('stk-btn');
+            
+            btn.disabled = true;
+            btn.classList.add('opacity-50');
+            status.classList.remove('hidden');
+
+            // Fake success after 3 seconds
+            setTimeout(() => {
+                status.innerHTML = `
+                    <span class="material-symbols-outlined text-tertiary-fixed-dim" data-icon="check_circle">check_circle</span>
+                    <span class="text-[12px] font-label-bold text-on-tertiary-container">Payment Confirmed!</span>
+                `;
+                status.classList.add('bg-tertiary-fixed/20');
+            }, 3000);
+        }
+
+        function completeOrder() {
+            if(cart.length === 0) {
+                alert('Cart is empty!');
+                return;
+            }
+            alert('Transaction completed successfully! Printing receipt...');
+            clearCart();
+        }
+    </script>
+</body></html>

@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Transaction History - Swats Cyber Services</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-secondary-fixed": "#001b3d",
+                    "on-secondary": "#ffffff",
+                    "primary": "#001e40",
+                    "secondary-fixed": "#d6e3ff",
+                    "primary-fixed-dim": "#a7c8ff",
+                    "on-secondary-container": "#003c7b",
+                    "primary-fixed": "#d5e3ff",
+                    "surface-container-high": "#dee8ff",
+                    "background": "#f9f9ff",
+                    "surface-bright": "#f9f9ff",
+                    "inverse-surface": "#263143",
+                    "surface-variant": "#d8e3fb",
+                    "tertiary-container": "#003c27",
+                    "on-surface": "#111c2d",
+                    "surface-container": "#e7eeff",
+                    "error-container": "#ffdad6",
+                    "surface": "#f9f9ff",
+                    "primary-container": "#003366",
+                    "surface-container-highest": "#d8e3fb",
+                    "on-primary-fixed": "#001b3c",
+                    "inverse-primary": "#a7c8ff",
+                    "outline-variant": "#c3c6d1",
+                    "secondary-container": "#74a9ff",
+                    "on-tertiary": "#ffffff",
+                    "on-primary": "#ffffff",
+                    "inverse-on-surface": "#ecf1ff",
+                    "surface-dim": "#cfdaf2",
+                    "surface-tint": "#3a5f94",
+                    "secondary-fixed-dim": "#a9c7ff",
+                    "on-secondary-fixed-variant": "#00468c",
+                    "on-tertiary-container": "#00b27b",
+                    "surface-container-low": "#f0f3ff",
+                    "on-primary-fixed-variant": "#1f477b",
+                    "on-tertiary-fixed": "#002113",
+                    "tertiary-fixed-dim": "#4edea3",
+                    "on-primary-container": "#799dd6",
+                    "on-background": "#111c2d",
+                    "secondary": "#1b5eaf",
+                    "outline": "#737780",
+                    "error": "#ba1a1a",
+                    "on-error": "#ffffff",
+                    "on-error-container": "#93000a",
+                    "tertiary": "#002416",
+                    "surface-container-lowest": "#ffffff",
+                    "on-surface-variant": "#43474f",
+                    "tertiary-fixed": "#6ffbbe"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "margin-mobile": "16px",
+                    "unit": "4px",
+                    "sidebar-width": "260px",
+                    "margin-desktop": "32px",
+                    "gutter": "16px"
+            },
+            "fontFamily": {
+                    "body-lg": ["Inter"],
+                    "headline-lg": ["Inter"],
+                    "headline-lg-mobile": ["Inter"],
+                    "headline-md": ["Inter"],
+                    "label-bold": ["Inter"],
+                    "body-sm": ["Inter"],
+                    "mono-stats": ["Inter"]
+            },
+            "fontSize": {
+                    "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "headline-lg": ["30px", {"lineHeight": "38px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "headline-lg-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "700"}],
+                    "headline-md": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                    "label-bold": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                    "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "mono-stats": ["18px", {"lineHeight": "24px", "fontWeight": "700"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .row-expanded {
+            max-height: 200px;
+            transition: max-height 0.3s ease-in-out;
+        }
+        .row-collapsed {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-in-out;
+        }
+        /* Hide scrollbar for Chrome, Safari and Opera */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        /* Hide scrollbar for IE, Edge and Firefox */
+        .no-scrollbar {
+            -ms-overflow-style: none;  /* IE and Edge */
+            scrollbar-width: none;  /* Firefox */
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background font-body-lg antialiased overflow-x-hidden">
+<!-- Navigation Drawer (Desktop) -->
+<aside class="hidden md:flex flex-col w-[260px] h-screen fixed left-0 top-0 bg-white border-r border-outline-variant shadow-sm z-50">
+<div class="p-6">
+<h1 class="font-headline-md text-headline-md font-bold text-primary">Swats Cyber Services</h1>
+</div>
+<nav class="flex-1 px-2 space-y-1">
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-low transition-colors rounded-lg" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="font-body-sm text-body-sm">Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-low transition-colors rounded-lg" href="#">
+<span class="material-symbols-outlined" data-icon="point_of_sale">point_of_sale</span>
+<span class="font-body-sm text-body-sm">New Transaction</span>
+</a>
+<!-- Active State -->
+<a class="flex items-center gap-3 px-4 py-3 bg-secondary-fixed text-on-secondary-fixed-variant border-l-4 border-secondary font-label-bold rounded-r-lg" href="#">
+<span class="material-symbols-outlined" data-icon="history">history</span>
+<span class="font-body-sm text-body-sm">History</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-low transition-colors rounded-lg" href="#">
+<span class="material-symbols-outlined" data-icon="settings_suggest">settings_suggest</span>
+<span class="font-body-sm text-body-sm">Services</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-low transition-colors rounded-lg" href="#">
+<span class="material-symbols-outlined" data-icon="inventory_2">inventory_2</span>
+<span class="font-body-sm text-body-sm">Inventory</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-low transition-colors rounded-lg" href="#">
+<span class="material-symbols-outlined" data-icon="payments">payments</span>
+<span class="font-body-sm text-body-sm">Expenses</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-low transition-colors rounded-lg" href="#">
+<span class="material-symbols-outlined" data-icon="assessment">assessment</span>
+<span class="font-body-sm text-body-sm">Reports</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-low transition-colors rounded-lg" href="#">
+<span class="material-symbols-outlined" data-icon="admin_panel_settings">admin_panel_settings</span>
+<span class="font-body-sm text-body-sm">Admin Mgmt</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-low transition-colors rounded-lg" href="#">
+<span class="material-symbols-outlined" data-icon="list_alt">list_alt</span>
+<span class="font-body-sm text-body-sm">Activity Log</span>
+</a>
+</nav>
+</aside>
+<!-- Top App Bar -->
+<header class="w-full h-16 fixed top-0 z-40 bg-surface border-b border-outline-variant flex justify-between items-center px-4 md:px-margin-desktop md:ml-[260px] md:w-[calc(100%-260px)]">
+<div class="flex items-center gap-4">
+<button class="md:hidden p-2 hover:bg-surface-container rounded-full transition-transform active:scale-95">
+<span class="material-symbols-outlined" data-icon="menu">menu</span>
+</button>
+<h2 class="font-headline-md text-headline-md font-bold text-primary truncate">History</h2>
+</div>
+<div class="flex items-center gap-2 md:gap-4">
+<button class="p-2 hover:bg-surface-container rounded-full transition-colors active:scale-95" title="Export to Excel">
+<span class="material-symbols-outlined" data-icon="ios_share">ios_share</span>
+</button>
+<button class="p-2 hover:bg-surface-container rounded-full transition-colors active:scale-95" title="Print Reports">
+<span class="material-symbols-outlined" data-icon="print">print</span>
+</button>
+<div class="w-8 h-8 rounded-full bg-secondary-container flex items-center justify-center text-on-secondary-container font-label-bold overflow-hidden border border-outline-variant">
+<img class="w-full h-full object-cover" data-alt="A professional headshot of a corporate IT administrator, minimalist background, soft professional lighting, clean and modern aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDF58KkDF3dtw4g7vhHXW6AyYj4YCQYY7nhBAgpD6mME9J89-puzfGgOFd_kvQ-0g-FG_L7K6lZdAvnE4mphCKyIn447W4pwd0aETReCQHZMuEwO57Z25Zm7DEvL1KIHX8tn1aybj3ilMJCi1an2iX4fIxAPflFtzGJaTdKqjWhwgJh8VreNBTUJmTNLz-BPvxbTrKRhf4t89cJtZf0g_pdnXLPfKuu8jfs_AGDiz8lnT1BY4tQWErRLfu37wdk1Qidb8dUNivXNQ"/>
+</div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="mt-16 md:ml-[260px] p-4 md:p-margin-desktop min-h-[calc(100vh-64px)] pb-24 md:pb-8">
+<!-- Filters & Search Bento Grid -->
+<div class="grid grid-cols-1 md:grid-cols-12 gap-gutter mb-8">
+<!-- Search Bar -->
+<div class="md:col-span-6 bg-white p-4 rounded-xl shadow-sm border border-outline-variant flex items-center gap-3">
+<span class="material-symbols-outlined text-outline" data-icon="search">search</span>
+<input class="w-full border-none focus:ring-0 bg-transparent font-body-sm text-on-surface" placeholder="Search by Transaction ID or Client Name..." type="text"/>
+</div>
+<!-- Filter Controls -->
+<div class="md:col-span-6 flex flex-wrap gap-2">
+<button class="flex-1 bg-white border border-outline-variant rounded-xl px-4 py-3 flex items-center justify-between hover:bg-surface-container-low transition-colors">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary" data-icon="calendar_today">calendar_today</span>
+<span class="font-label-bold text-on-surface-variant">Today</span>
+</div>
+<span class="material-symbols-outlined text-outline" data-icon="expand_more">expand_more</span>
+</button>
+<button class="flex-1 bg-white border border-outline-variant rounded-xl px-4 py-3 flex items-center justify-between hover:bg-surface-container-low transition-colors">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary" data-icon="payments">payments</span>
+<span class="font-label-bold text-on-surface-variant">All Payment</span>
+</div>
+<span class="material-symbols-outlined text-outline" data-icon="expand_more">expand_more</span>
+</button>
+<button class="flex-1 bg-white border border-outline-variant rounded-xl px-4 py-3 flex items-center justify-between hover:bg-surface-container-low transition-colors">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary" data-icon="person">person</span>
+<span class="font-label-bold text-on-surface-variant">All Admins</span>
+</div>
+<span class="material-symbols-outlined text-outline" data-icon="expand_more">expand_more</span>
+</button>
+</div>
+</div>
+<!-- Transactions List -->
+<div class="bg-white rounded-xl shadow-sm border border-outline-variant overflow-hidden">
+<!-- Table Header (Desktop Only) -->
+<div class="hidden md:grid grid-cols-12 px-6 py-4 border-b border-outline-variant bg-surface-container-lowest">
+<div class="col-span-2 font-label-bold text-outline uppercase tracking-wider">Time</div>
+<div class="col-span-4 font-label-bold text-outline uppercase tracking-wider">Service</div>
+<div class="col-span-2 font-label-bold text-outline uppercase tracking-wider text-right">Amount</div>
+<div class="col-span-3 font-label-bold text-outline uppercase tracking-wider text-center">Payment Method</div>
+<div class="col-span-1"></div>
+</div>
+<!-- Transaction Rows -->
+<div class="divide-y divide-outline-variant">
+<!-- Row 1 -->
+<div class="transaction-row group">
+<div class="grid grid-cols-12 px-4 md:px-6 py-6 cursor-pointer hover:bg-surface-container-low transition-colors items-center" onclick="toggleDetails(this)">
+<div class="col-span-4 md:col-span-2 flex flex-col">
+<span class="font-label-bold text-on-surface">14:32</span>
+<span class="text-[11px] text-outline">Mar 12, 2024</span>
+</div>
+<div class="col-span-5 md:col-span-4 flex items-center gap-3">
+<div class="p-2 bg-secondary-fixed rounded-lg hidden sm:block">
+<span class="material-symbols-outlined text-on-secondary-fixed-variant" data-icon="print">print</span>
+</div>
+<div class="flex flex-col">
+<span class="font-body-sm font-semibold text-on-surface">Bulk Color Printing</span>
+<span class="md:hidden font-label-bold text-secondary">KES 1,250.00</span>
+</div>
+</div>
+<div class="hidden md:block md:col-span-2 text-right font-mono-stats text-primary">KES 1,250.00</div>
+<div class="col-span-2 md:col-span-3 flex justify-center">
+<span class="px-3 py-1 bg-green-500/10 text-green-700 rounded-full text-[10px] font-label-bold flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>
+                                M-PESA
+                            </span>
+</div>
+<div class="col-span-1 flex justify-end">
+<span class="material-symbols-outlined text-outline group-hover:text-primary transition-transform duration-300" data-icon="chevron_right">chevron_right</span>
+</div>
+</div>
+<!-- Expandable Content -->
+<div class="row-collapsed bg-surface-container-lowest px-4 md:px-6">
+<div class="py-4 grid grid-cols-1 md:grid-cols-2 gap-4 border-t border-dashed border-outline-variant">
+<div class="space-y-1">
+<p class="text-[11px] text-outline font-label-bold uppercase">Staff Member</p>
+<p class="font-body-sm text-on-surface">John "Admin" Doe</p>
+</div>
+<div class="space-y-1">
+<p class="text-[11px] text-outline font-label-bold uppercase">Client Name</p>
+<p class="font-body-sm text-on-surface">Private Enterprise Ltd</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Row 2 -->
+<div class="transaction-row group">
+<div class="grid grid-cols-12 px-4 md:px-6 py-6 cursor-pointer hover:bg-surface-container-low transition-colors items-center" onclick="toggleDetails(this)">
+<div class="col-span-4 md:col-span-2 flex flex-col">
+<span class="font-label-bold text-on-surface">13:15</span>
+<span class="text-[11px] text-outline">Mar 12, 2024</span>
+</div>
+<div class="col-span-5 md:col-span-4 flex items-center gap-3">
+<div class="p-2 bg-secondary-fixed rounded-lg hidden sm:block">
+<span class="material-symbols-outlined text-on-secondary-fixed-variant" data-icon="wifi">wifi</span>
+</div>
+<div class="flex flex-col">
+<span class="font-body-sm font-semibold text-on-surface">Cyber Session (2Hrs)</span>
+<span class="md:hidden font-label-bold text-secondary">KES 100.00</span>
+</div>
+</div>
+<div class="hidden md:block md:col-span-2 text-right font-mono-stats text-primary">KES 100.00</div>
+<div class="col-span-2 md:col-span-3 flex justify-center">
+<span class="px-3 py-1 bg-primary-container/10 text-on-primary-container rounded-full text-[10px] font-label-bold flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span>
+                                CASH
+                            </span>
+</div>
+<div class="col-span-1 flex justify-end">
+<span class="material-symbols-outlined text-outline group-hover:text-primary transition-transform duration-300" data-icon="chevron_right">chevron_right</span>
+</div>
+</div>
+<div class="row-collapsed bg-surface-container-lowest px-4 md:px-6">
+<div class="py-4 grid grid-cols-1 md:grid-cols-2 gap-4 border-t border-dashed border-outline-variant">
+<div class="space-y-1">
+<p class="text-[11px] text-outline font-label-bold uppercase">Staff Member</p>
+<p class="font-body-sm text-on-surface">Sarah Jane</p>
+</div>
+<div class="space-y-1">
+<p class="text-[11px] text-outline font-label-bold uppercase">Client Name</p>
+<p class="font-body-sm text-on-surface">Walk-in Customer (PC 04)</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Row 3 (Pending State Example) -->
+<div class="transaction-row group">
+<div class="grid grid-cols-12 px-4 md:px-6 py-6 cursor-pointer hover:bg-surface-container-low transition-colors items-center" onclick="toggleDetails(this)">
+<div class="col-span-4 md:col-span-2 flex flex-col">
+<span class="font-label-bold text-on-surface">12:45</span>
+<span class="text-[11px] text-outline">Mar 12, 2024</span>
+</div>
+<div class="col-span-5 md:col-span-4 flex items-center gap-3">
+<div class="p-2 bg-secondary-fixed rounded-lg hidden sm:block">
+<span class="material-symbols-outlined text-on-secondary-fixed-variant" data-icon="memory">memory</span>
+</div>
+<div class="flex flex-col">
+<span class="font-body-sm font-semibold text-on-surface">RAM Upgrade (8GB DDR4)</span>
+<span class="md:hidden font-label-bold text-secondary">KES 4,500.00</span>
+</div>
+</div>
+<div class="hidden md:block md:col-span-2 text-right font-mono-stats text-primary">KES 4,500.00</div>
+<div class="col-span-2 md:col-span-3 flex justify-center">
+<span class="px-3 py-1 bg-amber-500/10 text-amber-700 rounded-full text-[10px] font-label-bold flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+                                PENDING
+                            </span>
+</div>
+<div class="col-span-1 flex justify-end">
+<span class="material-symbols-outlined text-outline group-hover:text-primary transition-transform duration-300" data-icon="chevron_right">chevron_right</span>
+</div>
+</div>
+<div class="row-collapsed bg-surface-container-lowest px-4 md:px-6">
+<div class="py-4 grid grid-cols-1 md:grid-cols-2 gap-4 border-t border-dashed border-outline-variant">
+<div class="space-y-1">
+<p class="text-[11px] text-outline font-label-bold uppercase">Staff Member</p>
+<p class="font-body-sm text-on-surface">John "Admin" Doe</p>
+</div>
+<div class="space-y-1">
+<p class="text-[11px] text-outline font-label-bold uppercase">Client Name</p>
+<p class="font-body-sm text-on-surface">KPLC Tech Dept</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Pagination/Footer -->
+<div class="px-6 py-4 bg-surface-container-lowest flex items-center justify-between border-t border-outline-variant">
+<span class="text-body-sm text-on-surface-variant">Showing 1-3 of 152 transactions</span>
+<div class="flex gap-2">
+<button class="p-1 hover:bg-surface-container rounded transition-colors text-outline">
+<span class="material-symbols-outlined" data-icon="chevron_left">chevron_left</span>
+</button>
+<button class="p-1 hover:bg-surface-container rounded transition-colors text-outline">
+<span class="material-symbols-outlined" data-icon="chevron_right">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Empty State (Hidden by default, used when no results) -->
+<div class="hidden mt-12 flex flex-col items-center justify-center text-center p-12 bg-white rounded-2xl border border-outline-variant shadow-sm" id="empty-state">
+<div class="w-24 h-24 mb-6 rounded-full bg-surface-container-low flex items-center justify-center">
+<span class="material-symbols-outlined text-outline text-5xl" data-icon="search_off">search_off</span>
+</div>
+<h3 class="font-headline-md text-on-surface mb-2">No transactions found</h3>
+<p class="text-on-surface-variant max-w-sm mb-6">No transactions found for this period. Try adjusting your filters or search terms.</p>
+<button class="px-6 py-2 bg-primary text-on-primary rounded-full font-label-bold hover:shadow-md transition-all active:scale-95" onclick="resetFilters()">
+                Reset Filters
+            </button>
+</div>
+</main>
+<!-- Bottom Navigation Bar (Mobile Only) -->
+<footer class="fixed bottom-0 w-full z-50 md:hidden bg-white border-t border-outline-variant shadow-md">
+<div class="flex justify-around items-center h-16 bg-white pb-safe">
+<a class="flex flex-col items-center justify-center text-on-surface-variant" href="#">
+<span class="material-symbols-outlined" data-icon="add_shopping_cart">add_shopping_cart</span>
+<span class="text-[10px] font-label-bold">Sale</span>
+</a>
+<a class="flex flex-col items-center justify-center text-secondary" href="#">
+<span class="material-symbols-outlined" data-icon="history" style="font-variation-settings: 'FILL' 1;">history</span>
+<span class="text-[10px] font-label-bold">History</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant" href="#">
+<span class="material-symbols-outlined" data-icon="analytics">analytics</span>
+<span class="text-[10px] font-label-bold">Reports</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant" href="#">
+<span class="material-symbols-outlined" data-icon="more_horiz">more_horiz</span>
+<span class="text-[10px] font-label-bold">Menu</span>
+</a>
+</div>
+</footer>
+<script>
+        function toggleDetails(element) {
+            const row = element.closest('.transaction-row');
+            const details = row.querySelector('.row-collapsed, .row-expanded');
+            const icon = element.querySelector('.material-symbols-outlined[data-icon="chevron_right"]');
+            
+            if (details.classList.contains('row-collapsed')) {
+                details.classList.replace('row-collapsed', 'row-expanded');
+                icon.style.transform = 'rotate(90deg)';
+                row.classList.add('bg-surface-container-low');
+            } else {
+                details.classList.replace('row-expanded', 'row-collapsed');
+                icon.style.transform = 'rotate(0deg)';
+                row.classList.remove('bg-surface-container-low');
+            }
+        }
+
+        function resetFilters() {
+            // Logic to clear filters would go here
+            location.reload();
+        }
+
+        // Simulating search to show empty state (optional demo functionality)
+        const searchInput = document.querySelector('input[type="text"]');
+        searchInput.addEventListener('input', (e) => {
+            const table = document.querySelector('.bg-white.rounded-xl.shadow-sm');
+            const emptyState = document.getElementById('empty-state');
+            
+            if (e.target.value === "EMPTY") {
+                table.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+            } else {
+                table.classList.remove('hidden');
+                emptyState.classList.add('hidden');
+            }
+        });
+    </script>
+</body></html>

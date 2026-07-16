@@ -1,0 +1,197 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { db } from "@/db";
+import { transactions, transactionItems, services, clients, serviceProviders, users } from "@/db/schema";
+import { eq, inArray, desc, and, gte, lte } from "drizzle-orm";
+import { requireUser } from "@/lib/session";
+import { logAudit } from "@/lib/audit";
+
+const lineItemSchema = z.object({
+  serviceId: z.string().uuid(),
+  quantity: z.coerce.number().positive(),
+});
+
+const createSchema = z.object({
+  items: z.array(lineItemSchema).min(1),
+  paymentMethod: z.enum(["cash", "mpesa"]),
+  mpesaCode: z.string().optional(),
+  clientId: z.string().uuid().optional(),
+  clientName: z.string().optional(),
+  clientPhone: z.string().optional(),
+  serviceProviderId: z.string().uuid().optional(),
+  status: z.enum(["completed", "pending_mpesa"]).default("completed"),
+});
+
+export async function GET(req: Request) {
+  try {
+    await requireUser();
+  } catch (res) {
+    return res as Response;
+  }
+
+  const url = new URL(req.url);
+  const from = url.searchParams.get("from");
+  const to = url.searchParams.get("to");
+  const paymentMethod = url.searchParams.get("paymentMethod");
+
+  const conditions = [];
+  if (from) conditions.push(gte(transactions.date, new Date(from)));
+  if (to) conditions.push(lte(transactions.date, new Date(to)));
+  if (paymentMethod === "cash" || paymentMethod === "mpesa") {
+    conditions.push(eq(transactions.paymentMethod, paymentMethod));
+  }
+
+  const rows = await db
+    .select({
+      id: transactions.id,
+      date: transactions.date,
+      adminId: transactions.adminId,
+      adminName: users.name,
+      clientId: transactions.clientId,
+      clientName: clients.name,
+      clientPhone: clients.phone,
+      serviceProviderId: transactions.serviceProviderId,
+      serviceProviderName: serviceProviders.name,
+      paymentMethod: transactions.paymentMethod,
+      mpesaCode: transactions.mpesaCode,
+      subtotal: transactions.subtotal,
+      total: transactions.total,
+      status: transactions.status,
+      createdAt: transactions.createdAt,
+    })
+    .from(transactions)
+    .innerJoin(users, eq(transactions.adminId, users.id))
+    .leftJoin(clients, eq(transactions.clientId, clients.id))
+    .leftJoin(serviceProviders, eq(transactions.serviceProviderId, serviceProviders.id))
+    .where(conditions.length ? and(...conditions) : undefined)
+    .orderBy(desc(transactions.date))
+    .limit(200);
+
+  const txIds = rows.map((r) => r.id);
+  const items = txIds.length
+    ? await db
+        .select({
+          id: transactionItems.id,
+          transactionId: transactionItems.transactionId,
+          serviceId: transactionItems.serviceId,
+          serviceName: services.name,
+          quantity: transactionItems.quantity,
+          unitPrice: transactionItems.unitPrice,
+          lineTotal: transactionItems.lineTotal,
+        })
+        .from(transactionItems)
+        .innerJoin(services, eq(transactionItems.serviceId, services.id))
+        .where(inArray(transactionItems.transactionId, txIds))
+    : [];
+
+  const result = rows.map((tx) => ({
+    ...tx,
+    items: items.filter((i) => i.transactionId === tx.id),
+  }));
+
+  return NextResponse.json(result);
+}
+
+export async function POST(req: Request) {
+  let user;
+  try {
+    user = await requireUser();
+  } catch (res) {
+    return res as Response;
+  }
+
+  const body = await req.json();
+  const parsed = createSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json({ error: parsed.error.issues[0].message }, { status: 400 });
+  }
+  const data = parsed.data;
+
+  if (data.paymentMethod === "mpesa" && data.status === "completed" && !data.mpesaCode) {
+    return NextResponse.json(
+      { error: "M-Pesa code is required to mark a transaction completed." },
+      { status: 400 }
+    );
+  }
+
+  const serviceIds = data.items.map((i) => i.serviceId);
+  const serviceRows = await db.select().from(services).where(inArray(services.id, serviceIds));
+  const serviceMap = new Map(serviceRows.map((s) => [s.id, s]));
+
+  for (const item of data.items) {
+    const service = serviceMap.get(item.serviceId);
+    if (!service) {
+      return NextResponse.json({ error: "Invalid service in cart." }, { status: 400 });
+    }
+    if (!service.active) {
+      return NextResponse.json(
+        { error: `"${service.name}" is no longer active and cannot be sold.` },
+        { status: 400 }
+      );
+    }
+  }
+
+  const lineItems = data.items.map((item) => {
+    const service = serviceMap.get(item.serviceId)!;
+    const unitPrice = Number(service.price);
+    const lineTotal = unitPrice * item.quantity;
+    return { ...item, unitPrice, lineTotal };
+  });
+
+  const total = lineItems.reduce((sum, i) => sum + i.lineTotal, 0);
+
+  let clientId = data.clientId;
+  if (!clientId && (data.clientName || data.clientPhone)) {
+    const [client] = await db
+      .insert(clients)
+      .values({ name: data.clientName, phone: data.clientPhone })
+      .returning();
+    clientId = client.id;
+  }
+
+  const [tx] = await db
+    .insert(transactions)
+    .values({
+      adminId: user.id,
+      clientId,
+      paymentMethod: data.paymentMethod,
+      mpesaCode: data.mpesaCode,
+      serviceProviderId: data.serviceProviderId,
+      subtotal: String(total),
+      total: String(total),
+      status: data.status,
+    })
+    .returning();
+
+  try {
+    await db.insert(transactionItems).values(
+      lineItems.map((i) => ({
+        transactionId: tx.id,
+        serviceId: i.serviceId,
+        quantity: String(i.quantity),
+        unitPrice: String(i.unitPrice),
+        lineTotal: String(i.lineTotal),
+      }))
+    );
+  } catch (err) {
+    // The neon-http driver can't wrap this in a real DB transaction, so on
+    // partial failure we compensate by deleting the now-orphaned header row
+    // rather than leaving an item-less transaction in the till.
+    await db.delete(transactions).where(eq(transactions.id, tx.id));
+    console.error("Failed to write transaction items, rolled back header row:", err);
+    return NextResponse.json(
+      { error: "Failed to save transaction items. Nothing was recorded — please try again." },
+      { status: 500 }
+    );
+  }
+
+  await logAudit({
+    adminId: user.id,
+    action: "create",
+    entity: "transaction",
+    entityId: tx.id,
+    after: { ...tx, items: lineItems },
+  });
+
+  return NextResponse.json({ ...tx, items: lineItems }, { status: 201 });
+}

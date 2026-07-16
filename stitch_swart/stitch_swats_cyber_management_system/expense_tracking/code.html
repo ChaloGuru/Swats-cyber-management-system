@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Expenses Tracking | Swats Cyber Services</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-secondary-fixed": "#001b3d",
+                        "on-secondary": "#ffffff",
+                        "primary": "#001e40",
+                        "secondary-fixed": "#d6e3ff",
+                        "primary-fixed-dim": "#a7c8ff",
+                        "on-secondary-container": "#003c7b",
+                        "primary-fixed": "#d5e3ff",
+                        "surface-container-high": "#dee8ff",
+                        "background": "#f9f9ff",
+                        "surface-bright": "#f9f9ff",
+                        "inverse-surface": "#263143",
+                        "surface-variant": "#d8e3fb",
+                        "tertiary-container": "#003c27",
+                        "on-surface": "#111c2d",
+                        "surface-container": "#e7eeff",
+                        "error-container": "#ffdad6",
+                        "surface": "#f9f9ff",
+                        "primary-container": "#003366",
+                        "surface-container-highest": "#d8e3fb",
+                        "on-primary-fixed": "#001b3c",
+                        "inverse-primary": "#a7c8ff",
+                        "outline-variant": "#c3c6d1",
+                        "secondary-container": "#74a9ff",
+                        "on-tertiary": "#ffffff",
+                        "on-primary": "#ffffff",
+                        "inverse-on-surface": "#ecf1ff",
+                        "surface-dim": "#cfdaf2",
+                        "surface-tint": "#3a5f94",
+                        "secondary-fixed-dim": "#a9c7ff",
+                        "on-secondary-fixed-variant": "#00468c",
+                        "on-tertiary-container": "#00b27b",
+                        "surface-container-low": "#f0f3ff",
+                        "on-primary-fixed-variant": "#1f477b",
+                        "on-tertiary-fixed-variant": "#005236",
+                        "on-tertiary-fixed": "#002113",
+                        "tertiary-fixed-dim": "#4edea3",
+                        "on-primary-container": "#799dd6",
+                        "on-background": "#111c2d",
+                        "secondary": "#1b5eaf",
+                        "outline": "#737780",
+                        "error": "#ba1a1a",
+                        "on-error": "#ffffff",
+                        "on-error-container": "#93000a",
+                        "tertiary": "#002416",
+                        "surface-container-lowest": "#ffffff",
+                        "on-surface-variant": "#43474f",
+                        "tertiary-fixed": "#6ffbbe"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "margin-mobile": "16px",
+                        "unit": "4px",
+                        "sidebar-width": "260px",
+                        "margin-desktop": "32px",
+                        "gutter": "16px"
+                    },
+                    "fontFamily": {
+                        "body-lg": ["Inter"],
+                        "headline-lg": ["Inter"],
+                        "headline-lg-mobile": ["Inter"],
+                        "headline-md": ["Inter"],
+                        "label-bold": ["Inter"],
+                        "body-sm": ["Inter"],
+                        "mono-stats": ["Inter"]
+                    },
+                    "fontSize": {
+                        "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "headline-lg": ["30px", {"lineHeight": "38px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "headline-lg-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "700"}],
+                        "headline-md": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                        "label-bold": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                        "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "mono-stats": ["18px", {"lineHeight": "24px", "fontWeight": "700"}]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f9f9ff;
+        }
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 24px;
+        }
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="text-on-background">
+<!-- Navigation Drawer (Desktop) -->
+<aside class="hidden md:flex flex-col w-[260px] h-screen fixed left-0 top-0 bg-white dark:bg-primary border-r border-outline-variant dark:border-on-primary-fixed-variant shadow-sm z-50 overflow-y-auto">
+<div class="p-6">
+<h1 class="font-headline-md text-headline-md font-bold text-primary dark:text-primary-fixed">Swats Cyber</h1>
+</div>
+<nav class="flex-1 px-2 space-y-1">
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low transition-colors" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-body-sm text-body-sm">Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low transition-colors" href="#">
+<span class="material-symbols-outlined">point_of_sale</span>
+<span class="font-body-sm text-body-sm">New Transaction</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low transition-colors" href="#">
+<span class="material-symbols-outlined">history</span>
+<span class="font-body-sm text-body-sm">History</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 bg-secondary-fixed dark:bg-secondary-container text-on-secondary-fixed-variant dark:text-on-secondary-container border-l-4 border-secondary font-label-bold" href="#">
+<span class="material-symbols-outlined">payments</span>
+<span class="font-body-sm text-body-sm">Expenses</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low transition-colors" href="#">
+<span class="material-symbols-outlined">inventory_2</span>
+<span class="font-body-sm text-body-sm">Inventory</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low transition-colors" href="#">
+<span class="material-symbols-outlined">assessment</span>
+<span class="font-body-sm text-body-sm">Reports</span>
+</a>
+</nav>
+<div class="p-4 border-t border-outline-variant">
+<div class="flex items-center gap-3 px-2">
+<div class="w-8 h-8 rounded-full bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed">
+<span class="material-symbols-outlined text-sm">person</span>
+</div>
+<div class="overflow-hidden">
+<p class="text-xs font-bold truncate">Admin Profile</p>
+<p class="text-[10px] text-on-surface-variant">Manager</p>
+</div>
+</div>
+</div>
+</aside>
+<!-- Top App Bar (Mobile & Header Context) -->
+<header class="flex justify-between items-center px-4 md:px-margin-desktop md:ml-[260px] w-full h-16 fixed top-0 z-40 bg-surface dark:bg-primary border-b border-outline-variant dark:border-on-primary-fixed-variant">
+<div class="flex items-center gap-4">
+<button class="md:hidden p-2 hover:bg-surface-container dark:hover:bg-primary-container rounded-full active:scale-95 transition-transform">
+<span class="material-symbols-outlined">menu</span>
+</button>
+<h2 class="font-headline-md text-headline-md font-bold text-primary dark:text-primary-fixed">Expenses</h2>
+</div>
+<div class="flex items-center gap-3">
+<button class="flex items-center gap-2 bg-secondary text-on-secondary px-4 py-2 rounded-lg font-label-bold active:scale-95 transition-transform" id="addExpenseBtn">
+<span class="material-symbols-outlined text-[18px]">add</span>
+<span class="hidden sm:inline">Add Expense</span>
+</button>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="pt-20 pb-20 md:pb-8 md:ml-[260px] px-4 md:px-margin-desktop min-h-screen">
+<!-- Summary Dashboard (Bento Style) -->
+<section class="mb-8">
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<!-- Main Total Card -->
+<div class="md:col-span-2 relative overflow-hidden bg-primary text-white p-6 rounded-xl shadow-sm border border-outline-variant">
+<div class="relative z-10">
+<p class="font-label-bold uppercase tracking-wider text-primary-fixed-dim opacity-80">Total Monthly Expenditure</p>
+<h3 class="mt-2 font-headline-lg text-headline-lg">KES 48,750.00</h3>
+<div class="mt-6 flex items-center gap-4">
+<div class="flex items-center gap-1 text-tertiary-fixed">
+<span class="material-symbols-outlined text-sm">trending_up</span>
+<span class="text-xs font-label-bold">+12% vs last month</span>
+</div>
+<div class="h-4 w-px bg-white/20"></div>
+<p class="text-xs text-primary-fixed-dim">Budget Remaining: KES 11,250</p>
+</div>
+</div>
+<!-- Subtle background decoration -->
+<div class="absolute -right-12 -bottom-12 w-48 h-48 bg-secondary-container/10 rounded-full blur-3xl"></div>
+</div>
+<!-- Category Quick View Card -->
+<div class="bg-white p-6 rounded-xl shadow-sm border border-outline-variant flex flex-col justify-between">
+<div>
+<p class="font-label-bold text-on-surface-variant">Top Category</p>
+<h4 class="font-headline-md text-on-surface">Electricity & Power</h4>
+</div>
+<div class="mt-4">
+<div class="w-full bg-surface-container h-2 rounded-full overflow-hidden">
+<div class="bg-secondary h-full" style="width: 65%;"></div>
+</div>
+<p class="mt-2 text-xs text-on-surface-variant">65% of total utilities</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Expense Table Section -->
+<section class="bg-white rounded-xl shadow-sm border border-outline-variant overflow-hidden">
+<div class="p-6 border-b border-outline-variant flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+<h3 class="font-headline-md text-primary">Recent Transactions</h3>
+<div class="flex items-center gap-2">
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]">search</span>
+<input class="pl-10 pr-4 py-2 border border-outline-variant rounded-lg text-body-sm focus:ring-2 focus:ring-secondary/20 focus:border-secondary outline-none transition-all w-full sm:w-64" placeholder="Search expenses..." type="text"/>
+</div>
+<button class="p-2 border border-outline-variant rounded-lg hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined">filter_list</span>
+</button>
+</div>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low">
+<th class="px-6 py-4 font-label-bold text-on-surface-variant uppercase">Date</th>
+<th class="px-6 py-4 font-label-bold text-on-surface-variant uppercase">Category</th>
+<th class="px-6 py-4 font-label-bold text-on-surface-variant uppercase">Description</th>
+<th class="px-6 py-4 font-label-bold text-on-surface-variant uppercase text-right">Amount</th>
+<th class="px-6 py-4 font-label-bold text-on-surface-variant uppercase text-center">Status</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant">
+<!-- Row 1 -->
+<tr class="hover:bg-surface-container-lowest transition-colors">
+<td class="px-6 py-4 font-body-sm text-on-surface">Oct 24, 2023</td>
+<td class="px-6 py-4">
+<span class="flex items-center gap-2 font-label-bold text-secondary">
+<span class="material-symbols-outlined text-[18px]">inventory_2</span>
+                                    Stock
+                                </span>
+</td>
+<td class="px-6 py-4 font-body-sm text-on-surface-variant">Printer Toners & A4 Paper Bundles</td>
+<td class="px-6 py-4 font-mono-stats text-on-surface text-right">8,500.00</td>
+<td class="px-6 py-4 text-center">
+<span class="px-3 py-1 rounded-full text-[10px] font-bold bg-green-500/10 text-green-700 uppercase">Paid</span>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="hover:bg-surface-container-lowest transition-colors">
+<td class="px-6 py-4 font-body-sm text-on-surface">Oct 22, 2023</td>
+<td class="px-6 py-4">
+<span class="flex items-center gap-2 font-label-bold text-secondary">
+<span class="material-symbols-outlined text-[18px]">home_work</span>
+                                    Rent
+                                </span>
+</td>
+<td class="px-6 py-4 font-body-sm text-on-surface-variant">Monthly Shop Rent - Moi Avenue Branch</td>
+<td class="px-6 py-4 font-mono-stats text-on-surface text-right">25,000.00</td>
+<td class="px-6 py-4 text-center">
+<span class="px-3 py-1 rounded-full text-[10px] font-bold bg-green-500/10 text-green-700 uppercase">Paid</span>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="hover:bg-surface-container-lowest transition-colors">
+<td class="px-6 py-4 font-body-sm text-on-surface">Oct 20, 2023</td>
+<td class="px-6 py-4">
+<span class="flex items-center gap-2 font-label-bold text-secondary">
+<span class="material-symbols-outlined text-[18px]">group</span>
+                                    Wages
+                                </span>
+</td>
+<td class="px-6 py-4 font-body-sm text-on-surface-variant">Casual labor for PC Maintenance</td>
+<td class="px-6 py-4 font-mono-stats text-on-surface text-right">4,200.00</td>
+<td class="px-6 py-4 text-center">
+<span class="px-3 py-1 rounded-full text-[10px] font-bold bg-amber-500/10 text-amber-700 uppercase">Pending</span>
+</td>
+</tr>
+<!-- Row 4 -->
+<tr class="hover:bg-surface-container-lowest transition-colors">
+<td class="px-6 py-4 font-body-sm text-on-surface">Oct 18, 2023</td>
+<td class="px-6 py-4">
+<span class="flex items-center gap-2 font-label-bold text-secondary">
+<span class="material-symbols-outlined text-[18px]">bolt</span>
+                                    Utilities
+                                </span>
+</td>
+<td class="px-6 py-4 font-body-sm text-on-surface-variant">KPLC Tokens - Prepaid</td>
+<td class="px-6 py-4 font-mono-stats text-on-surface text-right">5,000.00</td>
+<td class="px-6 py-4 text-center">
+<span class="px-3 py-1 rounded-full text-[10px] font-bold bg-green-500/10 text-green-700 uppercase">Paid</span>
+</td>
+</tr>
+<!-- Row 5 -->
+<tr class="hover:bg-surface-container-lowest transition-colors">
+<td class="px-6 py-4 font-body-sm text-on-surface">Oct 15, 2023</td>
+<td class="px-6 py-4">
+<span class="flex items-center gap-2 font-label-bold text-secondary">
+<span class="material-symbols-outlined text-[18px]">router</span>
+                                    ISP
+                                </span>
+</td>
+<td class="px-6 py-4 font-body-sm text-on-surface-variant">Dedicated Fiber Link Subscription</td>
+<td class="px-6 py-4 font-mono-stats text-on-surface text-right">6,050.00</td>
+<td class="px-6 py-4 text-center">
+<span class="px-3 py-1 rounded-full text-[10px] font-bold bg-red-500/10 text-red-700 uppercase">Overdue</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Pagination -->
+<div class="p-6 border-t border-outline-variant flex items-center justify-between">
+<p class="text-xs text-on-surface-variant">Showing 1 to 5 of 24 expenses</p>
+<div class="flex gap-2">
+<button class="p-2 border border-outline-variant rounded-lg hover:bg-surface-container transition-colors disabled:opacity-50">
+<span class="material-symbols-outlined">chevron_left</span>
+</button>
+<button class="p-2 border border-outline-variant rounded-lg hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined">chevron_right</span>
+</button>
+</div>
+</div>
+</section>
+</main>
+<!-- Bottom Navigation (Mobile) -->
+<nav class="fixed bottom-0 w-full z-50 md:hidden flex justify-around items-center h-16 bg-white dark:bg-primary border-t border-outline-variant dark:border-on-primary-fixed-variant shadow-md pb-safe">
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant" href="#">
+<span class="material-symbols-outlined">add_shopping_cart</span>
+<span class="font-label-bold text-label-bold">Sale</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant" href="#">
+<span class="material-symbols-outlined">history</span>
+<span class="font-label-bold text-label-bold">History</span>
+</a>
+<a class="flex flex-col items-center justify-center text-secondary dark:text-secondary-fixed-dim" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">payments</span>
+<span class="font-label-bold text-label-bold">Expenses</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant" href="#">
+<span class="material-symbols-outlined">more_horiz</span>
+<span class="font-label-bold text-label-bold">Menu</span>
+</a>
+</nav>
+<!-- Add Expense Modal (Simplified) -->
+<div class="fixed inset-0 z-[100] hidden" id="expenseModal">
+<div class="absolute inset-0 bg-primary/40 backdrop-blur-sm"></div>
+<div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[90%] max-w-md bg-white rounded-2xl shadow-xl overflow-hidden animate-in fade-in zoom-in duration-200">
+<div class="px-6 py-4 border-b border-outline-variant flex justify-between items-center">
+<h4 class="font-headline-md text-primary">Add New Expense</h4>
+<button class="p-2 hover:bg-surface-container rounded-full transition-colors" id="closeModal">
+<span class="material-symbols-outlined">close</span>
+</button>
+</div>
+<form class="p-6 space-y-4">
+<div>
+<label class="block font-label-bold text-on-surface-variant mb-1">Expense Category</label>
+<select class="w-full border border-outline-variant rounded-lg p-3 text-body-sm focus:border-secondary outline-none">
+<option>Stock & Inventory</option>
+<option>Rent & Lease</option>
+<option>Staff Wages</option>
+<option>Utilities (Power/Water)</option>
+<option>ISP & Internet</option>
+<option>Marketing/Airtime</option>
+</select>
+</div>
+<div>
+<label class="block font-label-bold text-on-surface-variant mb-1">Amount (KES)</label>
+<input class="w-full border border-outline-variant rounded-lg p-3 text-body-sm focus:border-secondary outline-none" placeholder="0.00" type="number"/>
+</div>
+<div>
+<label class="block font-label-bold text-on-surface-variant mb-1">Description</label>
+<textarea class="w-full border border-outline-variant rounded-lg p-3 text-body-sm focus:border-secondary outline-none" placeholder="e.g. Bought 2 reams of paper" rows="3"></textarea>
+</div>
+<div>
+<label class="block font-label-bold text-on-surface-variant mb-1">Date</label>
+<input class="w-full border border-outline-variant rounded-lg p-3 text-body-sm focus:border-secondary outline-none" type="date"/>
+</div>
+<div class="pt-4 flex gap-3">
+<button class="flex-1 py-3 border border-outline-variant rounded-lg font-label-bold hover:bg-surface-container-low transition-colors" id="cancelModal" type="button">Cancel</button>
+<button class="flex-1 py-3 bg-secondary text-on-secondary rounded-lg font-label-bold active:scale-95 transition-transform shadow-md" type="submit">Save Expense</button>
+</div>
+</form>
+</div>
+</div>
+<script>
+        const modal = document.getElementById('expenseModal');
+        const openBtn = document.getElementById('addExpenseBtn');
+        const closeBtn = document.getElementById('closeModal');
+        const cancelBtn = document.getElementById('cancelModal');
+
+        const toggleModal = (show) => {
+            if (show) {
+                modal.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+            } else {
+                modal.classList.add('hidden');
+                document.body.style.overflow = 'auto';
+            }
+        };
+
+        openBtn.addEventListener('click', () => toggleModal(true));
+        closeBtn.addEventListener('click', () => toggleModal(false));
+        cancelBtn.addEventListener('click', () => toggleModal(false));
+
+        // Background click to close
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal.firstElementChild) toggleModal(false);
+        });
+
+        // Form Submission intercept
+        modal.querySelector('form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            toggleModal(false);
+            // In a real app, logic for adding to table would go here
+        });
+    </script>
+</body></html>
