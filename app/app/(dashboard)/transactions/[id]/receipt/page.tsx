@@ -2,7 +2,7 @@
 
 import { use, useEffect, useState } from "react";
 import { Topbar } from "@/components/topbar";
-import { formatKES } from "@/lib/format";
+import { formatKES, formatDateTime } from "@/lib/format";
 
 type ReceiptItem = {
   id: string;
@@ -32,6 +32,7 @@ export default function ReceiptPage({ params }: { params: Promise<{ id: string }
   const [receipt, setReceipt] = useState<Receipt | null>(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
+  const [logoUrl, setLogoUrl] = useState<string | null>(null);
 
   useEffect(() => {
     fetch(`/api/transactions/${id}`).then(async (res) => {
@@ -43,6 +44,10 @@ export default function ReceiptPage({ params }: { params: Promise<{ id: string }
       setReceipt(await res.json());
       setLoading(false);
     });
+    fetch("/api/branding")
+      .then((r) => r.json())
+      .then((data) => setLogoUrl(data.companyLogoUrl))
+      .catch(() => {});
   }, [id]);
 
   return (
@@ -67,13 +72,15 @@ export default function ReceiptPage({ params }: { params: Promise<{ id: string }
 
             <div className="bg-white border border-outline-variant rounded-xl shadow-sm p-8 space-y-6">
               <div className="text-center space-y-1 border-b border-dashed border-outline-variant pb-4">
+                {logoUrl && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={logoUrl} alt="" className="w-14 h-14 object-contain mx-auto mb-1" />
+                )}
                 <h1 className="font-headline-md text-headline-md text-primary font-bold">
                   Swats Cyber Services
                 </h1>
                 <p className="text-xs text-on-surface-variant">Mtwapa, Kenya</p>
-                <p className="text-xs text-on-surface-variant">
-                  {new Date(receipt.date).toLocaleString("en-KE")}
-                </p>
+                <p className="text-xs text-on-surface-variant">{formatDateTime(receipt.date)}</p>
               </div>
 
               <div className="text-body-sm space-y-1">

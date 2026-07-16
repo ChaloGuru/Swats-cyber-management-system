@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Topbar } from "@/components/topbar";
-import { formatKES } from "@/lib/format";
+import { formatKES, formatDateTime } from "@/lib/format";
 
 type TxItem = {
   id: string;
@@ -112,8 +112,8 @@ export default function TransactionHistoryPage() {
                       className="hover:bg-surface-container-lowest transition-colors cursor-pointer"
                       onClick={() => setExpanded(expanded === t.id ? null : t.id)}
                     >
-                      <td className="px-6 py-4 text-body-sm text-on-surface">
-                        {new Date(t.date).toLocaleString("en-KE")}
+                      <td className="px-6 py-4 text-body-sm text-on-surface whitespace-nowrap">
+                        {formatDateTime(t.date)}
                       </td>
                       <td className="px-6 py-4">
                         <span className="px-2 py-1 bg-surface-container-high rounded text-[10px] font-label-bold uppercase">

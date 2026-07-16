@@ -2,7 +2,7 @@ import { db } from "@/db";
 import { transactions, inventoryItems } from "@/db/schema";
 import { and, gte, lt, desc, eq, sql } from "drizzle-orm";
 import { Topbar } from "@/components/topbar";
-import { formatKES } from "@/lib/format";
+import { formatKES, formatDateTime } from "@/lib/format";
 
 function startOfToday() {
   const d = new Date();
@@ -104,7 +104,7 @@ export default async function DashboardPage() {
               <thead className="bg-surface-container-low">
                 <tr>
                   <th className="px-6 py-3 font-label-bold text-on-surface-variant uppercase tracking-wider">
-                    Time
+                    Date &amp; Time
                   </th>
                   <th className="px-6 py-3 font-label-bold text-on-surface-variant uppercase tracking-wider">
                     Payment
@@ -127,11 +127,8 @@ export default async function DashboardPage() {
                 )}
                 {recent.map((t) => (
                   <tr key={t.id} className="hover:bg-surface-container-low transition-colors">
-                    <td className="px-6 py-4 text-body-sm text-on-surface">
-                      {new Date(t.date).toLocaleTimeString("en-KE", {
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}
+                    <td className="px-6 py-4 text-body-sm text-on-surface whitespace-nowrap">
+                      {formatDateTime(t.date)}
                     </td>
                     <td className="px-6 py-4">
                       <span className="px-2 py-1 bg-surface-container-high rounded text-[10px] font-label-bold uppercase">

@@ -19,6 +19,7 @@ const SUPERADMIN_ITEMS = [
   { href: "/admin/reports", label: "System Reports", icon: "insights" },
   { href: "/admin/users", label: "Admin Mgmt", icon: "admin_panel_settings" },
   { href: "/admin/activity", label: "Activity Log", icon: "list_alt" },
+  { href: "/admin/settings", label: "Company Settings", icon: "domain" },
 ];
 
 export function Sidebar({

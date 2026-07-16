@@ -25,19 +25,28 @@ export default function ReportsPage() {
   const [to, setTo] = useState(isoDate(new Date()));
   const [summary, setSummary] = useState<Summary | null>(null);
   const [loading, setLoading] = useState(true);
+  const [logoUrl, setLogoUrl] = useState<string | null>(null);
+  const [generatedAt, setGeneratedAt] = useState<Date | null>(null);
 
   async function load() {
     setLoading(true);
     const params = new URLSearchParams({ from, to });
     const res = await fetch(`/api/reports/summary?${params.toString()}`);
     setSummary(await res.json());
+    setGeneratedAt(new Date());
     setLoading(false);
   }
 
   useEffect(() => {
     load();
+    fetch("/api/branding")
+      .then((r) => r.json())
+      .then((data) => setLogoUrl(data.companyLogoUrl))
+      .catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const dateRangeLabel = `Period: ${new Date(from).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })} – ${new Date(to).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}`;
 
   function exportCsv() {
     if (!summary) return;
@@ -45,6 +54,8 @@ export default function ReportsPage() {
       `swats-report-${from}-to-${to}.csv`,
       ["Metric", "Value"],
       [
+        [dateRangeLabel, ""],
+        [`Generated ${new Date().toLocaleString("en-KE")}`, ""],
         ["Total Income", summary.income],
         ["Cash", summary.cash],
         ["M-Pesa", summary.mpesa],
@@ -57,19 +68,21 @@ export default function ReportsPage() {
 
   function exportPdf() {
     if (!summary) return;
-    downloadPdf(
-      `Swats Cyber Services — Report (${from} to ${to})`,
-      `swats-report-${from}-to-${to}.pdf`,
-      ["Metric", "Value (KES)"],
-      [
+    downloadPdf({
+      title: "Swats Cyber Services — Financial Report",
+      filename: `swats-report-${from}-to-${to}.pdf`,
+      headers: ["Metric", "Value (KES)"],
+      rows: [
         ["Total Income", summary.income.toFixed(2)],
         ["Cash", summary.cash.toFixed(2)],
         ["M-Pesa", summary.mpesa.toFixed(2)],
         ["Transactions", summary.transactionCount],
         ["Expenses", summary.expenses.toFixed(2)],
         ["Net Profit", summary.netProfit.toFixed(2)],
-      ]
-    );
+      ],
+      logoUrl,
+      dateRangeLabel,
+    });
   }
 
   return (
@@ -123,6 +136,20 @@ export default function ReportsPage() {
 
         {summary && !loading && (
           <>
+            <div className="flex items-center gap-3 pb-2 border-b border-outline-variant">
+              {logoUrl && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={logoUrl} alt="" className="w-10 h-10 object-contain shrink-0" />
+              )}
+              <div>
+                <h1 className="text-lg font-bold text-primary">Swats Cyber Services — Financial Report</h1>
+                <p className="text-xs text-on-surface-variant">
+                  {dateRangeLabel}
+                  {generatedAt && ` · Generated ${generatedAt.toLocaleString("en-KE")}`}
+                </p>
+              </div>
+            </div>
+
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter">
               <SummaryCard label="Total Income" value={formatKES(summary.income)} />
               <SummaryCard label="Cash / M-Pesa" value={`${formatKES(summary.cash)} / ${formatKES(summary.mpesa)}`} />

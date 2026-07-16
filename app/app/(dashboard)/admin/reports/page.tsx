@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Topbar } from "@/components/topbar";
 import { formatKES } from "@/lib/format";
-import { downloadCsv } from "@/lib/export";
+import { downloadCsv, downloadPdf } from "@/lib/export";
 
 type Summary = {
   income: number;
@@ -24,18 +24,52 @@ export default function SystemReportsPage() {
   const [to, setTo] = useState(isoDate(new Date()));
   const [summary, setSummary] = useState<Summary | null>(null);
   const [loading, setLoading] = useState(true);
+  const [logoUrl, setLogoUrl] = useState<string | null>(null);
+  const [generatedAt, setGeneratedAt] = useState<Date | null>(null);
 
   async function load() {
     setLoading(true);
     const res = await fetch(`/api/reports/summary?from=${from}&to=${to}`);
     setSummary(await res.json());
+    setGeneratedAt(new Date());
     setLoading(false);
   }
 
   useEffect(() => {
     load();
+    fetch("/api/branding")
+      .then((r) => r.json())
+      .then((data) => setLogoUrl(data.companyLogoUrl))
+      .catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const dateRangeLabel = `Period: ${new Date(from).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })} – ${new Date(to).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}`;
+
+  function exportCsv() {
+    if (!summary) return;
+    downloadCsv(
+      `swats-admin-breakdown-${from}-to-${to}.csv`,
+      ["Admin", "Transactions", "Total (KES)"],
+      [
+        [dateRangeLabel, "", ""],
+        [`Generated ${new Date().toLocaleString("en-KE")}`, "", ""],
+        ...summary.byAdmin.map((a) => [a.adminName, a.count, a.total]),
+      ]
+    );
+  }
+
+  function exportPdf() {
+    if (!summary) return;
+    downloadPdf({
+      title: "Swats Cyber Services — System-Wide Report",
+      filename: `swats-admin-breakdown-${from}-to-${to}.pdf`,
+      headers: ["Admin", "Transactions", "Total (KES)"],
+      rows: summary.byAdmin.map((a) => [a.adminName, a.count, Number(a.total).toFixed(2)]),
+      logoUrl,
+      dateRangeLabel,
+    });
+  }
 
   return (
     <>
@@ -46,26 +80,37 @@ export default function SystemReportsPage() {
           <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="px-3 py-2 border border-outline-variant rounded-lg text-body-sm" />
           <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="px-3 py-2 border border-outline-variant rounded-lg text-body-sm" />
           <button onClick={load} className="px-4 py-2 bg-primary text-white rounded-lg font-label-bold text-sm">Apply</button>
-          {summary && (
-            <button
-              onClick={() =>
-                downloadCsv(
-                  `swats-admin-breakdown-${from}-to-${to}.csv`,
-                  ["Admin", "Transactions", "Total (KES)"],
-                  summary.byAdmin.map((a) => [a.adminName, a.count, a.total])
-                )
-              }
-              className="ml-auto px-3 py-2 border border-outline-variant rounded-lg text-xs font-label-bold"
-            >
-              Export CSV
+          <div className="ml-auto flex gap-2">
+            <button onClick={exportCsv} className="px-3 py-2 border border-outline-variant rounded-lg text-xs font-label-bold flex items-center gap-1">
+              <span className="material-symbols-outlined text-[16px]">download</span> CSV
             </button>
-          )}
+            <button onClick={exportPdf} className="px-3 py-2 border border-outline-variant rounded-lg text-xs font-label-bold flex items-center gap-1">
+              <span className="material-symbols-outlined text-[16px]">picture_as_pdf</span> PDF
+            </button>
+            <button onClick={() => window.print()} className="px-3 py-2 border border-outline-variant rounded-lg text-xs font-label-bold flex items-center gap-1">
+              <span className="material-symbols-outlined text-[16px]">print</span> Print
+            </button>
+          </div>
         </div>
 
         {loading && <p className="text-on-surface-variant">Loading…</p>}
 
         {summary && !loading && (
           <>
+            <div className="flex items-center gap-3 pb-2 border-b border-outline-variant">
+              {logoUrl && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={logoUrl} alt="" className="w-10 h-10 object-contain shrink-0" />
+              )}
+              <div>
+                <h1 className="text-lg font-bold text-primary">Swats Cyber Services — System-Wide Report</h1>
+                <p className="text-xs text-on-surface-variant">
+                  {dateRangeLabel}
+                  {generatedAt && ` · Generated ${generatedAt.toLocaleString("en-KE")}`}
+                </p>
+              </div>
+            </div>
+
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter">
               <SummaryCard label="Total Income" value={formatKES(summary.income)} />
               <SummaryCard label="Cash / M-Pesa" value={`${formatKES(summary.cash)} / ${formatKES(summary.mpesa)}`} />

@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 
@@ -18,6 +18,14 @@ function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [logoUrl, setLogoUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetch("/api/branding")
+      .then((r) => r.json())
+      .then((data) => setLogoUrl(data.companyLogoUrl))
+      .catch(() => {});
+  }, []);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -45,9 +53,18 @@ function LoginForm() {
       </div>
       <div className="w-full max-w-[420px]">
         <div className="text-center mb-10">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-xl bg-primary mb-4 shadow-sm">
-            <span className="material-symbols-outlined text-white text-[32px]">shield_lock</span>
-          </div>
+          {logoUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={logoUrl}
+              alt="Company logo"
+              className="w-16 h-16 rounded-xl mx-auto mb-4 shadow-sm object-contain bg-white"
+            />
+          ) : (
+            <div className="inline-flex items-center justify-center w-16 h-16 rounded-xl bg-primary mb-4 shadow-sm">
+              <span className="material-symbols-outlined text-white text-[32px]">shield_lock</span>
+            </div>
+          )}
           <h1 className="font-headline-lg text-headline-lg text-primary tracking-tight">
             Swats Cyber Services
           </h1>
