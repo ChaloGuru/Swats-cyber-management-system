@@ -46,8 +46,18 @@ export const users = pgTable("users", {
   role: roleEnum("role").notNull().default("admin"),
   status: userStatusEnum("status").notNull().default("active"),
   mustResetPassword: boolean("must_reset_password").notNull().default(true),
+  avatarUrl: text("avatar_url"),
+  lastLoginAt: timestamp("last_login_at"),
   createdBy: uuid("created_by"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+// Single-row table holding system-wide branding (company logo etc).
+export const systemSettings = pgTable("system_settings", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  companyLogoUrl: text("company_logo_url"),
+  updatedBy: uuid("updated_by").references(() => users.id),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 
 export const services = pgTable("services", {

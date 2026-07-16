@@ -67,6 +67,8 @@ export const authOptions: NextAuthOptions = {
         }
         clearLoginAttempts(key);
 
+        await db.update(users).set({ lastLoginAt: new Date() }).where(eq(users.id, user.id));
+
         return {
           id: user.id,
           name: user.name,

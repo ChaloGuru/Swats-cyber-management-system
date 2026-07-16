@@ -12,6 +12,7 @@ const NAV_ITEMS = [
   { href: "/inventory", label: "Inventory", icon: "inventory_2" },
   { href: "/expenses", label: "Expenses", icon: "payments" },
   { href: "/reports", label: "Reports", icon: "assessment" },
+  { href: "/settings", label: "Settings", icon: "settings" },
 ];
 
 const SUPERADMIN_ITEMS = [
@@ -23,9 +24,13 @@ const SUPERADMIN_ITEMS = [
 export function Sidebar({
   role,
   name,
+  avatarUrl,
+  companyLogoUrl,
 }: {
   role: "admin" | "superadmin";
   name: string;
+  avatarUrl?: string | null;
+  companyLogoUrl?: string | null;
 }) {
   const pathname = usePathname();
   const { open, close } = useSidebar();
@@ -53,8 +58,16 @@ export function Sidebar({
           transition-transform duration-200 ease-in-out
           ${open ? "translate-x-0" : "-translate-x-full"} md:translate-x-0`}
       >
-        <div className="p-6 flex items-center justify-between">
-          <h1 className="text-lg font-bold text-primary leading-tight">Swats Cyber Services</h1>
+        <div className="p-6 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            {companyLogoUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={companyLogoUrl} alt="" className="w-8 h-8 rounded object-contain shrink-0" />
+            ) : null}
+            <h1 className="text-lg font-bold text-primary leading-tight truncate">
+              Swats Cyber Services
+            </h1>
+          </div>
           <button
             onClick={close}
             className="md:hidden p-1 text-on-surface-variant hover:text-on-surface"
@@ -84,15 +97,24 @@ export function Sidebar({
           })}
         </nav>
         <div className="p-4 mt-auto">
-          <div className="flex items-center gap-3 p-3 bg-surface-container-low rounded-lg">
-            <div className="w-10 h-10 shrink-0 rounded-full bg-primary-fixed-dim flex items-center justify-center text-primary font-bold text-sm">
-              {initials}
+          <Link
+            href="/settings"
+            onClick={close}
+            className="flex items-center gap-3 p-3 bg-surface-container-low hover:bg-surface-container rounded-lg transition-colors"
+          >
+            <div className="w-10 h-10 shrink-0 rounded-full bg-primary-fixed-dim flex items-center justify-center text-primary font-bold text-sm overflow-hidden">
+              {avatarUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={avatarUrl} alt="" className="w-full h-full object-cover" />
+              ) : (
+                initials
+              )}
             </div>
             <div className="min-w-0">
               <p className="text-sm font-semibold text-on-surface truncate">{name}</p>
               <p className="text-xs text-on-surface-variant capitalize">{role}</p>
             </div>
-          </div>
+          </Link>
         </div>
       </aside>
     </>

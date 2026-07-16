@@ -8,7 +8,7 @@ export function Topbar({ title }: { title: string }) {
   const { toggle } = useSidebar();
 
   return (
-    <header className="w-full h-16 fixed top-0 z-30 bg-surface border-b border-outline-variant flex justify-between items-center px-4 md:px-margin-desktop md:w-[calc(100%-260px)] md:ml-[260px] no-print">
+    <header className="h-16 fixed top-0 left-0 right-0 md:left-[260px] z-30 bg-surface border-b border-outline-variant flex justify-between items-center px-4 md:px-margin-desktop no-print">
       <div className="flex items-center gap-3 min-w-0">
         <button
           onClick={toggle}
