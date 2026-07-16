@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Topbar } from "@/components/topbar";
 import { formatKES } from "@/lib/format";
+import { useToast } from "@/components/toast-context";
 
 type Item = {
   id: string;
@@ -164,6 +165,7 @@ function AddItemModal({ onClose, onSaved }: { onClose: () => void; onSaved: () =
   const [unitCost, setUnitCost] = useState("0");
   const [supplier, setSupplier] = useState("");
   const [saving, setSaving] = useState(false);
+  const notify = useToast();
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -182,6 +184,7 @@ function AddItemModal({ onClose, onSaved }: { onClose: () => void; onSaved: () =
       }),
     });
     setSaving(false);
+    notify(`${name} added to inventory`);
     onSaved();
   }
 
@@ -238,6 +241,7 @@ function MoveModal({
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const notify = useToast();
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -254,6 +258,7 @@ function MoveModal({
       setError(data.error ?? "Failed to record stock movement.");
       return;
     }
+    notify(`${type === "in" ? "Stock in" : "Stock out"}: ${quantity} ${item.unit} of ${item.name}`);
     onSaved();
   }
 

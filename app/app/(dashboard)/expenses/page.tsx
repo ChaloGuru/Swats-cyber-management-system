@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Topbar } from "@/components/topbar";
 import { formatKES } from "@/lib/format";
+import { useToast } from "@/components/toast-context";
 
 type Expense = {
   id: string;
@@ -131,6 +132,7 @@ function AddExpenseModal({ onClose, onSaved }: { onClose: () => void; onSaved: (
   const [description, setDescription] = useState("");
   const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
   const [saving, setSaving] = useState(false);
+  const notify = useToast();
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -141,6 +143,7 @@ function AddExpenseModal({ onClose, onSaved }: { onClose: () => void; onSaved: (
       body: JSON.stringify({ category, amount: Number(amount), description, date }),
     });
     setSaving(false);
+    notify(`Expense recorded: ${category} — ${formatKES(amount)}`);
     onSaved();
   }
 

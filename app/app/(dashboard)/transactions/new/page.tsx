@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Topbar } from "@/components/topbar";
 import { formatKES } from "@/lib/format";
+import { useToast } from "@/components/toast-context";
 
 type Service = {
   id: string;
@@ -30,6 +31,7 @@ const PRICING_SUFFIX: Record<Service["pricingType"], string> = {
 
 export default function NewTransactionPage() {
   const router = useRouter();
+  const notify = useToast();
   const [services, setServices] = useState<Service[]>([]);
   const [serviceQuery, setServiceQuery] = useState("");
   const [comboboxOpen, setComboboxOpen] = useState(false);
@@ -175,6 +177,7 @@ export default function NewTransactionPage() {
       setError(data.error ?? "Failed to record transaction.");
       return;
     }
+    notify(`Transaction recorded — ${formatKES(total)} (cash)`);
     router.push(`/transactions/${data.id}/receipt`);
   }
 
@@ -226,7 +229,7 @@ export default function NewTransactionPage() {
   }
 
   async function submitManualCode() {
-    if (!pendingTxId || !manualCode) return;
+    if (!pendingTxId) return;
     const res = await fetch(`/api/transactions/${pendingTxId}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -234,6 +237,7 @@ export default function NewTransactionPage() {
     });
     if (res.ok) {
       setMpesaPhase("success");
+      notify(`Transaction recorded — ${formatKES(total)} (M-Pesa)`);
       setTimeout(() => router.push(`/transactions/${pendingTxId}/receipt`), 1200);
     } else {
       const data = await res.json();
@@ -493,20 +497,21 @@ export default function NewTransactionPage() {
                     client to enter M-Pesa PIN…
                   </p>
                   <p className="text-xs text-on-surface-variant">
-                    If the prompt fails or the client pays another way, enter the M-Pesa code manually:
+                    If the prompt fails or the client pays another way, you can confirm now — the
+                    M-Pesa transaction code is optional:
                   </p>
                   <div className="flex gap-2">
                     <input
                       value={manualCode}
                       onChange={(e) => setManualCode(e.target.value)}
-                      placeholder="e.g. QCH7XXXXX"
+                      placeholder="M-Pesa code (optional), e.g. QCH7XXXXX"
                       className="flex-1 px-3 py-2 border border-outline-variant rounded-lg text-sm outline-none"
                     />
                     <button
                       onClick={submitManualCode}
                       className="px-4 py-2 bg-primary text-white rounded-lg font-label-bold text-xs"
                     >
-                      Confirm
+                      Confirm Paid
                     </button>
                   </div>
                   {mpesaError && <p className="text-error text-sm">{mpesaError}</p>}
@@ -526,14 +531,14 @@ export default function NewTransactionPage() {
                       <input
                         value={manualCode}
                         onChange={(e) => setManualCode(e.target.value)}
-                        placeholder="Enter M-Pesa code manually"
+                        placeholder="M-Pesa code (optional)"
                         className="flex-1 px-3 py-2 border border-outline-variant rounded-lg text-sm outline-none"
                       />
                       <button
                         onClick={submitManualCode}
                         className="px-4 py-2 bg-primary text-white rounded-lg font-label-bold text-xs"
                       >
-                        Confirm
+                        Confirm Paid
                       </button>
                     </div>
                   )}

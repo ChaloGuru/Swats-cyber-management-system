@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Topbar } from "@/components/topbar";
 import { formatKES } from "@/lib/format";
+import { useToast } from "@/components/toast-context";
 
 type Service = {
   id: string;
@@ -25,6 +26,7 @@ export default function ServicesPage() {
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Service | null>(null);
+  const notify = useToast();
 
   async function load() {
     setLoading(true);
@@ -43,6 +45,7 @@ export default function ServicesPage() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ active: !s.active }),
     });
+    notify(`${s.name} ${s.active ? "deactivated" : "activated"}`);
     load();
   }
 
@@ -211,23 +214,31 @@ function ServiceModal({
   );
   const [price, setPrice] = useState(service?.price ?? "");
   const [saving, setSaving] = useState(false);
+  const notify = useToast();
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setSaving(true);
     const payload = { name, category, pricingType, price: Number(price) };
+    const priceChanged = service && Number(service.price) !== Number(price);
     if (service) {
       await fetch(`/api/services/${service.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
+      notify(
+        priceChanged
+          ? `Price updated: ${name} now ${formatKES(price)}`
+          : `${name} updated`
+      );
     } else {
       await fetch("/api/services", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
+      notify(`${name} added`);
     }
     setSaving(false);
     onSaved();

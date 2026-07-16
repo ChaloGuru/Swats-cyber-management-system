@@ -6,7 +6,7 @@ import { eq } from "drizzle-orm";
 import { requireUser } from "@/lib/session";
 import { logAudit } from "@/lib/audit";
 
-const schema = z.object({ mpesaCode: z.string().min(4) });
+const schema = z.object({ mpesaCode: z.string().optional() });
 
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -81,7 +81,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
 
   const [updated] = await db
     .update(transactions)
-    .set({ mpesaCode: parsed.data.mpesaCode, status: "completed" })
+    .set({ mpesaCode: parsed.data.mpesaCode || undefined, status: "completed" })
     .where(eq(transactions.id, id))
     .returning();
 

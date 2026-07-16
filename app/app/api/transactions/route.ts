@@ -111,13 +111,8 @@ export async function POST(req: Request) {
   }
   const data = parsed.data;
 
-  if (data.paymentMethod === "mpesa" && data.status === "completed" && !data.mpesaCode) {
-    return NextResponse.json(
-      { error: "M-Pesa code is required to mark a transaction completed." },
-      { status: 400 }
-    );
-  }
-
+  // M-Pesa code is optional -- some admins collect payment confirmation
+  // verbally/via SMS and don't want data entry to block completing the sale.
   const serviceIds = data.items.map((i) => i.serviceId);
   const serviceRows = await db.select().from(services).where(inArray(services.id, serviceIds));
   const serviceMap = new Map(serviceRows.map((s) => [s.id, s]));
