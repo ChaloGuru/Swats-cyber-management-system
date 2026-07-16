@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/db";
 import { transactions, transactionItems, services, clients, serviceProviders, users } from "@/db/schema";
-import { eq, inArray, desc, and, gte, lte } from "drizzle-orm";
+import { eq, inArray, desc, and, gte, lte, ne } from "drizzle-orm";
 import { requireUser } from "@/lib/session";
 import { logAudit } from "@/lib/audit";
 
@@ -37,12 +37,21 @@ export async function GET(req: Request) {
   const from = url.searchParams.get("from");
   const to = url.searchParams.get("to");
   const paymentMethod = url.searchParams.get("paymentMethod");
+  const status = url.searchParams.get("status");
 
   const conditions = [];
   if (from) conditions.push(gte(transactions.date, new Date(from)));
   if (to) conditions.push(lte(transactions.date, new Date(to)));
   if (paymentMethod === "cash" || paymentMethod === "mpesa") {
     conditions.push(eq(transactions.paymentMethod, paymentMethod));
+  }
+  // Voided transactions are hidden from every normal view (they don't count
+  // toward revenue) and only shown when explicitly requested via the
+  // "Voided" filter tab, for transparency without polluting default totals.
+  if (status === "voided") {
+    conditions.push(eq(transactions.status, "voided"));
+  } else {
+    conditions.push(ne(transactions.status, "voided"));
   }
 
   const rows = await db
@@ -61,6 +70,8 @@ export async function GET(req: Request) {
       subtotal: transactions.subtotal,
       total: transactions.total,
       status: transactions.status,
+      voidReason: transactions.voidReason,
+      voidedAt: transactions.voidedAt,
       createdAt: transactions.createdAt,
     })
     .from(transactions)

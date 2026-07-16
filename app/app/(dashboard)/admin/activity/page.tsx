@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Topbar } from "@/components/topbar";
+import { formatKES } from "@/lib/format";
 
 type LogEntry = {
   id: string;
@@ -11,6 +12,7 @@ type LogEntry = {
   entity: string;
   entityId: string | null;
   timestamp: string;
+  afterJson: { reason?: string; originalAmount?: string } | null;
 };
 
 type AdminOption = { id: string; name: string };
@@ -25,6 +27,7 @@ const ACTION_ICONS: Record<string, string> = {
   disable: "block",
   enable: "check_circle",
   cancel: "cancel",
+  void: "block",
   "stock-in": "arrow_downward",
   "stock-out": "arrow_upward",
   "reset-password": "key",
@@ -114,24 +117,42 @@ export default function ActivityLogPage() {
             {!loading && logs.length === 0 && (
               <p className="px-6 py-8 text-center text-on-surface-variant">No activity recorded yet.</p>
             )}
-            {logs.map((log) => (
-              <div key={log.id} className="px-6 py-4 flex items-start gap-3 hover:bg-surface-container-lowest">
-                <span className="material-symbols-outlined text-primary mt-0.5">
-                  {ACTION_ICONS[log.action] ?? "history"}
-                </span>
-                <div className="flex-1">
-                  <p className="text-body-sm text-on-surface">
-                    <span className="font-semibold">{log.adminName}</span>{" "}
-                    <span className="text-on-surface-variant">{log.action.replace(/-/g, " ")}</span>{" "}
-                    <span className="font-semibold">{log.entity.replace(/_/g, " ")}</span>
-                  </p>
-                  <p className="text-xs text-on-surface-variant">
-                    {new Date(log.timestamp).toLocaleString("en-KE")}
-                    {log.entityId ? ` · ${log.entityId.slice(0, 8)}` : ""}
-                  </p>
+            {logs.map((log) => {
+              const isVoid = log.action === "void";
+              return (
+                <div
+                  key={log.id}
+                  className={`px-6 py-4 flex items-start gap-3 hover:bg-surface-container-lowest ${
+                    isVoid ? "bg-error-container/20" : ""
+                  }`}
+                >
+                  <span
+                    className={`material-symbols-outlined mt-0.5 ${isVoid ? "text-error" : "text-primary"}`}
+                  >
+                    {ACTION_ICONS[log.action] ?? "history"}
+                  </span>
+                  <div className="flex-1">
+                    <p className="text-body-sm text-on-surface">
+                      <span className="font-semibold">{log.adminName}</span>{" "}
+                      <span className={isVoid ? "text-error font-semibold" : "text-on-surface-variant"}>
+                        {log.action.replace(/-/g, " ")}
+                      </span>{" "}
+                      <span className="font-semibold">{log.entity.replace(/_/g, " ")}</span>
+                    </p>
+                    {isVoid && log.afterJson && (
+                      <p className="text-xs text-error mt-0.5">
+                        Original amount: {log.afterJson.originalAmount ? formatKES(log.afterJson.originalAmount) : "—"}
+                        {" · "}Reason: {log.afterJson.reason ?? "—"}
+                      </p>
+                    )}
+                    <p className="text-xs text-on-surface-variant">
+                      {new Date(log.timestamp).toLocaleString("en-KE")}
+                      {log.entityId ? ` · ${log.entityId.slice(0, 8)}` : ""}
+                    </p>
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </div>

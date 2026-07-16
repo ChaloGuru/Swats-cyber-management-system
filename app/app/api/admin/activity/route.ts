@@ -30,6 +30,7 @@ export async function GET(req: Request) {
       entity: auditLogs.entity,
       entityId: auditLogs.entityId,
       timestamp: auditLogs.timestamp,
+      afterJson: auditLogs.afterJson,
     })
     .from(auditLogs)
     .innerJoin(users, eq(auditLogs.adminId, users.id))

@@ -1,23 +1,35 @@
 import { NextResponse } from "next/server";
-import { z } from "zod";
-import { db } from "@/db";
-import { mpesaRequests, transactions } from "@/db/schema";
-import { eq } from "drizzle-orm";
 import { requireUser } from "@/lib/session";
-import { initiateStkPush } from "@/lib/daraja";
 
-const schema = z.object({
-  transactionId: z.string().uuid(),
-  phone: z.string().min(9),
-  amount: z.coerce.number().positive(),
-});
-
-export async function POST(req: Request) {
+// Daraja STK push - re-enable once credentials are configured.
+// The checkout form no longer calls this route (M-Pesa payments are
+// confirmed manually by the admin instead), but the endpoint is kept
+// disabled-in-place rather than deleted so it's ready to wire back in.
+export async function POST() {
   try {
     await requireUser();
   } catch (res) {
     return res as Response;
   }
+
+  return NextResponse.json(
+    { error: "M-Pesa STK push is not configured yet. Confirm payment manually instead." },
+    { status: 501 }
+  );
+
+  /* Original implementation -- restore once DARAJA_* env vars are set:
+
+  import { z } from "zod";
+  import { db } from "@/db";
+  import { mpesaRequests, transactions } from "@/db/schema";
+  import { eq } from "drizzle-orm";
+  import { initiateStkPush } from "@/lib/daraja";
+
+  const schema = z.object({
+    transactionId: z.string().uuid(),
+    phone: z.string().min(9),
+    amount: z.coerce.number().positive(),
+  });
 
   const body = await req.json();
   const parsed = schema.safeParse(body);
@@ -66,4 +78,5 @@ export async function POST(req: Request) {
       { status: 502 }
     );
   }
+  */
 }

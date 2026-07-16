@@ -23,6 +23,7 @@ export const transactionStatusEnum = pgEnum("transaction_status", [
   "pending_mpesa",
   "failed",
   "cancelled",
+  "voided",
 ]);
 export const mpesaStatusEnum = pgEnum("mpesa_status", [
   "pending",
@@ -101,6 +102,9 @@ export const transactions = pgTable("transactions", {
   subtotal: numeric("subtotal", { precision: 12, scale: 2 }).notNull(),
   total: numeric("total", { precision: 12, scale: 2 }).notNull(),
   status: transactionStatusEnum("status").notNull().default("completed"),
+  voidReason: text("void_reason"),
+  voidedBy: uuid("voided_by").references(() => users.id),
+  voidedAt: timestamp("voided_at"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 

@@ -172,6 +172,7 @@ function StatusBadge({ status }: { status: string }) {
     pending_mpesa: "bg-amber-500/10 text-amber-700",
     failed: "bg-red-500/10 text-red-700",
     cancelled: "bg-red-500/10 text-red-700",
+    voided: "bg-red-500/10 text-red-700",
   };
   return (
     <span

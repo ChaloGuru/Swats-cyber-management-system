@@ -17,8 +17,6 @@ type Service = {
 
 type CartLine = { service: Service; quantity: number; unitPrice: number };
 
-type MpesaPhase = "idle" | "sending" | "pending" | "success" | "failed";
-
 type ClientOption = { id: string; name: string | null; phone: string | null };
 type ServiceProviderOption = { id: string; name: string; phone: string | null };
 
@@ -45,11 +43,7 @@ export default function NewTransactionPage() {
   const [showClientResults, setShowClientResults] = useState(false);
   const [providers, setProviders] = useState<ServiceProviderOption[]>([]);
   const [serviceProviderId, setServiceProviderId] = useState("");
-  const [mpesaPhone, setMpesaPhone] = useState("");
-  const [manualCode, setManualCode] = useState("");
-  const [mpesaPhase, setMpesaPhase] = useState<MpesaPhase>("idle");
-  const [mpesaError, setMpesaError] = useState<string | null>(null);
-  const [pendingTxId, setPendingTxId] = useState<string | null>(null);
+  const [mpesaCode, setMpesaCode] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -130,12 +124,29 @@ export default function NewTransactionPage() {
     setComboboxOpen(false);
   }
 
+  // Only ever removes a line via the explicit "x" button below -- typing in
+  // the quantity field (e.g. selecting-all to retype) can transiently pass
+  // through 0/NaN, and previously that silently deleted the whole cart row.
   function setQuantity(serviceId: string, quantity: number) {
     setCart((prev) =>
-      quantity <= 0
-        ? prev.filter((l) => l.service.id !== serviceId)
-        : prev.map((l) => (l.service.id === serviceId ? { ...l, quantity } : l))
+      prev.map((l) =>
+        l.service.id === serviceId
+          ? { ...l, quantity: Number.isFinite(quantity) ? Math.max(0, quantity) : 0 }
+          : l
+      )
     );
+  }
+
+  function removeFromCart(serviceId: string) {
+    setCart((prev) => prev.filter((l) => l.service.id !== serviceId));
+  }
+
+  function normalizeQuantityOnBlur(serviceId: string, quantity: number) {
+    if (!quantity || quantity < 1) {
+      setCart((prev) =>
+        prev.map((l) => (l.service.id === serviceId ? { ...l, quantity: 1 } : l))
+      );
+    }
   }
 
   function setUnitPrice(serviceId: string, unitPrice: number) {
@@ -152,6 +163,9 @@ export default function NewTransactionPage() {
     }));
   }
 
+  // No external payment API is called here -- M-Pesa payments are confirmed
+  // by the admin after collecting payment via any means (send money, till,
+  // paybill). The code field is optional, purely for record-keeping.
   async function completeTransaction() {
     setError(null);
     if (cart.length === 0) {
@@ -164,7 +178,8 @@ export default function NewTransactionPage() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         items: buildItemsPayload(),
-        paymentMethod: "cash",
+        paymentMethod,
+        mpesaCode: paymentMethod === "mpesa" ? mpesaCode || undefined : undefined,
         clientId: selectedClientId ?? undefined,
         clientName: selectedClientId ? undefined : clientName || undefined,
         clientPhone: selectedClientId ? undefined : clientPhone || undefined,
@@ -177,72 +192,8 @@ export default function NewTransactionPage() {
       setError(data.error ?? "Failed to record transaction.");
       return;
     }
-    notify(`Transaction recorded — ${formatKES(total)} (cash)`);
+    notify(`Transaction recorded — ${formatKES(total)} (${paymentMethod === "cash" ? "cash" : "M-Pesa"})`);
     router.push(`/transactions/${data.id}/receipt`);
-  }
-
-  async function sendStkPush() {
-    setMpesaError(null);
-    if (cart.length === 0) {
-      setMpesaError("Add at least one service to the cart.");
-      return;
-    }
-    if (!mpesaPhone) {
-      setMpesaError("Enter the client's phone number.");
-      return;
-    }
-    setMpesaPhase("sending");
-
-    const txRes = await fetch("/api/transactions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        items: buildItemsPayload(),
-        paymentMethod: "mpesa",
-        status: "pending_mpesa",
-        clientId: selectedClientId ?? undefined,
-        clientName: selectedClientId ? undefined : clientName || undefined,
-        clientPhone: selectedClientId ? undefined : clientPhone || mpesaPhone,
-        serviceProviderId: serviceProviderId || undefined,
-      }),
-    });
-    const tx = await txRes.json();
-    if (!txRes.ok) {
-      setMpesaPhase("failed");
-      setMpesaError(tx.error ?? "Failed to start transaction.");
-      return;
-    }
-    setPendingTxId(tx.id);
-
-    const stkRes = await fetch("/api/mpesa/stk-push", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ transactionId: tx.id, phone: mpesaPhone, amount: total }),
-    });
-    const stkData = await stkRes.json();
-    if (!stkRes.ok) {
-      setMpesaPhase("failed");
-      setMpesaError(stkData.error ?? "STK push failed. Enter the M-Pesa code manually below.");
-      return;
-    }
-    setMpesaPhase("pending");
-  }
-
-  async function submitManualCode() {
-    if (!pendingTxId) return;
-    const res = await fetch(`/api/transactions/${pendingTxId}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ mpesaCode: manualCode }),
-    });
-    if (res.ok) {
-      setMpesaPhase("success");
-      notify(`Transaction recorded — ${formatKES(total)} (M-Pesa)`);
-      setTimeout(() => router.push(`/transactions/${pendingTxId}/receipt`), 1200);
-    } else {
-      const data = await res.json();
-      setMpesaError(data.error ?? "Could not confirm code.");
-    }
   }
 
   return (
@@ -340,7 +291,9 @@ export default function NewTransactionPage() {
                           type="number"
                           min={0}
                           value={line.quantity}
-                          onChange={(e) => setQuantity(line.service.id, Number(e.target.value))}
+                          onChange={(e) => setQuantity(line.service.id, e.target.valueAsNumber)}
+                          onBlur={(e) => normalizeQuantityOnBlur(line.service.id, e.target.valueAsNumber)}
+                          onFocus={(e) => e.target.select()}
                           className="w-16 px-2 py-1 border border-outline-variant rounded text-center text-sm"
                         />
                       </td>
@@ -361,7 +314,7 @@ export default function NewTransactionPage() {
                       <td className="px-2">
                         <button
                           type="button"
-                          onClick={() => setQuantity(line.service.id, 0)}
+                          onClick={() => removeFromCart(line.service.id)}
                           className="text-outline hover:text-error"
                         >
                           <span className="material-symbols-outlined text-[18px]">close</span>
@@ -452,100 +405,34 @@ export default function NewTransactionPage() {
             </select>
           </div>
 
-          {paymentMethod === "cash" && (
-            <>
-              {error && <p className="text-error text-sm">{error}</p>}
-              <button
-                onClick={completeTransaction}
-                disabled={submitting}
-                className="w-full bg-secondary text-on-secondary font-label-bold py-3 rounded-lg disabled:opacity-60"
-              >
-                {submitting ? "Saving…" : "Complete Transaction"}
-              </button>
-            </>
-          )}
-
           {paymentMethod === "mpesa" && (
-            <div className="space-y-3">
-              {mpesaPhase === "idle" && (
-                <>
-                  <input
-                    value={mpesaPhone}
-                    onChange={(e) => setMpesaPhone(e.target.value)}
-                    placeholder="07XXXXXXXX"
-                    className="w-full px-3 py-2 border border-outline-variant rounded-lg text-sm outline-none"
-                  />
-                  {mpesaError && <p className="text-error text-sm">{mpesaError}</p>}
-                  <button
-                    onClick={sendStkPush}
-                    className="w-full bg-secondary text-on-secondary font-label-bold py-3 rounded-lg flex items-center justify-center gap-2"
-                  >
-                    <span className="material-symbols-outlined text-[18px]">smartphone</span>
-                    Send STK Push
-                  </button>
-                </>
-              )}
-              {mpesaPhase === "sending" && (
-                <p className="text-sm text-on-surface-variant flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" /> Sending prompt…
-                </p>
-              )}
-              {mpesaPhase === "pending" && (
-                <div className="space-y-3">
-                  <p className="text-sm text-on-surface-variant flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" /> Waiting for
-                    client to enter M-Pesa PIN…
-                  </p>
-                  <p className="text-xs text-on-surface-variant">
-                    If the prompt fails or the client pays another way, you can confirm now — the
-                    M-Pesa transaction code is optional:
-                  </p>
-                  <div className="flex gap-2">
-                    <input
-                      value={manualCode}
-                      onChange={(e) => setManualCode(e.target.value)}
-                      placeholder="M-Pesa code (optional), e.g. QCH7XXXXX"
-                      className="flex-1 px-3 py-2 border border-outline-variant rounded-lg text-sm outline-none"
-                    />
-                    <button
-                      onClick={submitManualCode}
-                      className="px-4 py-2 bg-primary text-white rounded-lg font-label-bold text-xs"
-                    >
-                      Confirm Paid
-                    </button>
-                  </div>
-                  {mpesaError && <p className="text-error text-sm">{mpesaError}</p>}
-                </div>
-              )}
-              {mpesaPhase === "success" && (
-                <p className="text-sm text-green-700 flex items-center gap-2">
-                  <span className="material-symbols-outlined text-[18px]">check_circle</span> Payment
-                  confirmed. Redirecting…
-                </p>
-              )}
-              {mpesaPhase === "failed" && (
-                <div className="space-y-2">
-                  <p className="text-error text-sm">{mpesaError}</p>
-                  {pendingTxId && (
-                    <div className="flex gap-2">
-                      <input
-                        value={manualCode}
-                        onChange={(e) => setManualCode(e.target.value)}
-                        placeholder="M-Pesa code (optional)"
-                        className="flex-1 px-3 py-2 border border-outline-variant rounded-lg text-sm outline-none"
-                      />
-                      <button
-                        onClick={submitManualCode}
-                        className="px-4 py-2 bg-primary text-white rounded-lg font-label-bold text-xs"
-                      >
-                        Confirm Paid
-                      </button>
-                    </div>
-                  )}
-                </div>
-              )}
+            <div>
+              <label className="block text-xs font-label-bold text-on-surface-variant uppercase mb-1">
+                M-Pesa Code (optional)
+              </label>
+              <input
+                value={mpesaCode}
+                onChange={(e) => setMpesaCode(e.target.value)}
+                placeholder="e.g. QCH7XXXXX"
+                className="w-full px-3 py-2 border border-outline-variant rounded-lg text-sm outline-none"
+              />
+              <p className="text-xs text-on-surface-variant mt-1">
+                Record the confirmation code if you have it — not required to complete the sale.
+              </p>
             </div>
           )}
+
+          {error && <p className="text-error text-sm">{error}</p>}
+          <button
+            onClick={completeTransaction}
+            disabled={submitting}
+            className="w-full bg-secondary text-on-secondary font-label-bold py-3 rounded-lg disabled:opacity-60 flex items-center justify-center gap-2"
+          >
+            {paymentMethod === "mpesa" && (
+              <span className="material-symbols-outlined text-[18px]">smartphone</span>
+            )}
+            {submitting ? "Saving…" : paymentMethod === "mpesa" ? "Confirm Paid" : "Complete Transaction"}
+          </button>
         </div>
       </div>
     </>
